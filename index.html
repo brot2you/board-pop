@@ -708,7 +708,7 @@ function claim(ti,i){var t=G.teams[ti];G.board.cells[i].o=ti;t.cells++;log(T('ta
 
 /* ---------- new games ---------- */
 var PICKG={tictac:1,quiz:1,four:1,memory:1,codenames:1,guesswho:1,hex:1,treasure:1};
-var COVERS={snakes:1,goose:1,trivia:1,tictac:1,quiz:1,four:1,memory:1,race:1,wheel:1};var BOARDG={snakes:1,goose:1,trivia:1,tictac:1};var NEW3={bomb:1,codenames:1,guesswho:1,hex:1,millionaire:1,treasure:1};
+var COVERS={snakes:1,goose:1,trivia:1,tictac:1,quiz:1,four:1,memory:1,race:1,wheel:1,bomb:1,codenames:1,guesswho:1,hex:1,millionaire:1,treasure:1};var BOARDG={snakes:1,goose:1,trivia:1,tictac:1};var NEW3={bomb:1,codenames:1,guesswho:1,hex:1,millionaire:1,treasure:1};
 var CATIC=['Grammaire (puzzle)','Vocabulaire (livre)','Culture (bus)','Oral (micro)','Prononciation (bouche)','Traduction (bulles)'];
 function catIc(c){if(!c)return -1;if(c.ic!=null)return c.ic;var n=c.n||'';if(/gram/i.test(n))return 0;if(/vocab|word|lexi|mot|wortschatz/i.test(n))return 1;if(/cultur|civili|kultur/i.test(n))return 2;if(/speak|oral|talk|describe|opinion|parl|habla|sprech/i.test(n))return 3;if(/pronun|phon|sound|aussprach/i.test(n))return 4;if(/transl|tradu|m[ée]diat|übersetz/i.test(n))return 5;return -1;}
 function catImg(c,sz,cls){var k=catIc(c);return k>=0?'<img class="'+(cls||'ci')+'" src="img/cat-'+k+'.webp" alt=""'+(sz?' width="'+sz+'" height="'+sz+'"':'')+'>':'';}
