@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOARD POP! — by BROT2YOU</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="claude:search" content="BOARD POP! is a modular classroom board game app for English lessons: Snakes and Ladders, a goose race, a trivia wheel where teams collect coloured wedges, and a tic-tac-toe quiz. Teachers set up teams, choose rules and a timer, and write or import their own question decks with open, multiple-choice and true/false questions. Bright pop sticker look with thick outlines, round pawns with faces, an animated die and confetti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyful classroom game night, loud but tidy, made for a projector.
+   IDEA: a box of sticker-printed board games tipped onto the desk.
+   PICTURE: the live board itself — snakes, ladders, wheel, grid — with round pawn faces.
+   COLOUR and TYPE: warm paper ground, ink outlines, six pop team colours; Fredoka + Lexend.
+   LAYOUT: board left as big as the screen allows, team panel and die on the right; stacks on phones. */
+:root{--bgimg:linear-gradient(rgba(255,243,220,.62),rgba(255,243,220,.62)),url(img/bg-tile.webp);--bgsz:384px 256px;--bg:#FFF3DC;--paper:#FFFFFF;--ink:#1E1B3A;--soft:#5F587C;--line:#1E1B3A;--mute:#F3ECDD;--dot:rgba(30,27,58,.07)}
+@media (min-width:99999px){:root:not([data-theme=light]){--bg:#1C1834;--paper:#2C2650;--ink:#FFF6E8;--soft:#C9C1E4;--line:#0C0A1A;--mute:#3A3364;--dot:rgba(255,255,255,.05);--bgimg:radial-gradient(rgba(255,255,255,.05) 2px,transparent 2px);--bgsz:22px 22px}}
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:var(--bgimg);background-size:var(--bgsz);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.f{font-family:Fredoka,Lexend,sans-serif;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:14px;padding:12px max(3vw,14px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.logo .lemb{height:52px;width:auto;transition:transform .2s}.logo:hover .lemb{transform:rotate(-8deg) scale(1.08)}.logo .lword{height:56px;width:auto}
+.logo small{display:block;font:700 11px/1.15 Fredoka,sans-serif;color:var(--soft);text-align:left;letter-spacing:.5px}
+.nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 16px Fredoka,sans-serif;border:3px solid var(--line);border-radius:14px;padding:8px 16px;min-height:44px;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line);cursor:pointer;transition:transform .08s,box-shadow .08s;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #3D7BFF;outline-offset:2px}
+.btn.pink{background:#FF4F8B;color:#fff}.btn.blue{background:#3D7BFF;color:#fff}.btn.yel{background:#FFB800;color:#1E1B3A}.btn.teal{background:#19B394;color:#fff}.btn.red{background:#FF5A4E;color:#fff}
+.btn.big{font-size:22px;padding:12px 22px;border-radius:18px;min-height:58px}
+.btn.sm{font-size:14px;padding:5px 10px;min-height:38px;border-radius:11px;box-shadow:0 3px 0 var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.on{background:var(--ink);color:var(--bg)}
+.card{background:var(--paper);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:8px max(3vw,14px) 40px}
+.muted{color:var(--soft)}
+.chip img.ci{width:1.6em;height:1.6em;margin:-5px 0 -5px -7px}
+.cell img.cbig{width:42%}
+.qcat img.ci{width:44px;height:44px}
+.mcard.up small img.ci{width:20px;height:20px;vertical-align:middle;margin-right:4px}
+.crow{flex-wrap:wrap}.crow input{flex:1 1 120px}.crow select{flex:1 1 100%;order:5;font-size:14px;min-height:38px;padding:4px 8px}.crow img.ci{width:40px;height:40px;flex:none}.crow{padding-bottom:8px;border-bottom:2px dashed var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:99px;padding:2px 10px;font:600 13px Fredoka,sans-serif;background:var(--cc,#eee);color:#1E1B3A}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);font:600 18px Fredoka,sans-serif;padding:12px 22px;border-radius:16px;z-index:80;transition:transform .25s,opacity .25s;opacity:0;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+<header class="top">
+  <button class="logo" data-act="go" data-v="home" aria-label="Accueil BOARD POP!">
+    <img class="lemb" src="img/emblem.webp" alt="" width="46" height="51"><img class="lword" src="img/logo.webp" alt="BOARD POP!" width="96" height="55">
+    <small>by<br>BROT2YOU</small>
+  </button>
+  <nav class="nav">
+    <button class="btn sm" data-act="go" data-v="home">Jeux</button>
+    <button class="btn sm" data-act="go" data-v="decks">Mes questions</button>
+    <button class="btn sm" id="sndBtn" data-act="snd" aria-label="Son">Son : oui</button>
+  </nav>
+</header>
+
+<style>
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:12px 36px;margin:0 0 22px}.hero .hlogo{width:clamp(240px,34vw,440px);height:auto;filter:drop-shadow(0 6px 0 rgba(30,27,58,.15));animation:hpop .5s ease-out}.hero .htxt{flex:1;min-width:260px}.hero .htxt p{margin-top:10px}@keyframes hpop{from{transform:scale(.85) rotate(-3deg);opacity:0}}
+.hero h1{font-size:clamp(28px,3.6vw,44px);text-wrap:balance;max-width:18ch}
+.hero p{max-width:56ch;margin:0;color:var(--soft)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.game{display:flex;flex-direction:column;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:var(--ink);transition:transform .15s}
+.game:hover{transform:translateY(-4px) rotate(-.6deg)}
+.game .art{background:var(--gc);border-bottom:3px solid var(--line);position:relative;overflow:hidden}
+.game .art::before{content:"";display:block;padding-top:52%}
+.game .art>img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;transition:transform .3s}
+.game:hover .art>img{transform:scale(1.04)}
+.game .txt{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.game h2{font-size:26px}
+.game .fr{font:600 14px Fredoka,sans-serif;color:var(--soft)}
+.game p{margin:0;font-size:15px;color:var(--soft)}
+.resume{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 18px;margin-bottom:22px;background:#FFE8A3;color:#1E1B3A}
+.resume b{font:600 20px Fredoka,sans-serif}
+.how{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.how div{padding:16px 18px}
+.how h3{font-size:19px;margin-bottom:4px}
+.how p{margin:0;font-size:15px;color:var(--soft)}
+</style>
+<main id="app" class="wrap"></main>
+
+<style>
+.setup{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.setup{grid-template-columns:minmax(0,1fr)}}
+.panel{padding:18px 20px}
+.panel h3{font-size:21px;margin-bottom:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:3px solid var(--line);background:var(--paper);border-radius:12px;padding:6px 12px;min-height:44px;font:600 15px Fredoka,sans-serif;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.field{margin-bottom:16px}
+.field>label,.lab{display:block;font:600 15px Fredoka,sans-serif;margin-bottom:6px}
+.help{font-size:14px;color:var(--soft);margin:6px 0 0}
+.teams{display:grid;gap:8px}
+.trow{display:flex;align-items:center;gap:10px}
+.trow input{flex:1}
+input[type=text],input:not([type]),select,textarea{border:3px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;background:var(--paper);color:var(--ink);width:100%;min-height:44px}
+textarea{resize:vertical}
+.startbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.titlebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 18px}
+.titlebar h1{font-size:clamp(30px,4vw,44px)}
+</style>
+
+<style>
+.wrap.play-mode{max-width:1700px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:960px){.play{grid-template-columns:minmax(0,1fr)}}
+.boardwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.bd{position:relative;margin:0 auto;width:100%}
+.bd::before{content:"";display:block;padding-top:var(--pt,100%)}
+.bd>.layer{position:absolute;top:0;left:0;right:0;bottom:0}
+.grid{display:grid;border:4px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 7px 0 var(--line);background:#fff}
+.sq{position:relative;border:1px solid rgba(30,27,58,.22);color:#1E1B3A;font:700 clamp(9px,1.25vw,17px)/1 Fredoka,sans-serif;padding:4px 5px}
+.sq .ic{position:absolute;right:3%;bottom:3%;width:62%;height:62%}
+.sq .ic img{width:100%;height:100%;display:block}
+.sq.goal{background:#FFB800!important}
+.sq.goal::after,.sq.start::after{content:attr(data-l);position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:.8em}
+.svgl{pointer-events:none}
+.pawns{pointer-events:none}
+.pawn{position:absolute;transform:translate(-50%,-92%);transition:left .22s ease,top .22s ease;z-index:3}
+.pawn.jump{transition:left .7s cubic-bezier(.5,-.35,.5,1.35),top .7s cubic-bezier(.5,-.35,.5,1.35)}
+.pawn img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 0 rgba(30,27,58,.35))}
+.pawn.cur{z-index:4}
+.pawn.cur img{animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-10%)}}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:14px}
+.legend .chip svg{width:18px;height:18px}
+.rule{font-size:14px;color:var(--soft);text-align:center;margin:0}
+.ring circle.hl{animation:pulse .8s ease-in-out infinite alternate;cursor:pointer}
+.ring g[data-act]{cursor:pointer}
+@keyframes pulse{from{stroke-width:.8}to{stroke-width:2.2}}
+.ttt{display:grid;gap:10px;position:absolute;top:0;left:0;right:0;bottom:0}
+.cell{border:4px solid var(--line);border-radius:18px;background:var(--cc);box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:6px;color:#1E1B3A;font:600 clamp(12px,1.6vw,20px) Fredoka,sans-serif;text-align:center;position:relative;overflow:hidden}
+.cell:hover{filter:brightness(1.05)}
+.cell.own{cursor:default;background:var(--tc)}
+.cell.own span{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.cell img{width:62%;height:auto;display:block}
+.cell.win{animation:pulse2 .7s ease-in-out infinite alternate}
+@keyframes pulse2{to{transform:scale(1.05)}}
+aside.side{display:flex;flex-direction:column;gap:14px}
+.turn{padding:14px 16px;display:flex;align-items:center;gap:12px;background:var(--tc);color:#fff}
+.turn b{font:700 24px Fredoka,sans-serif;display:block;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.turn span{font-size:15px;font-weight:500}
+.roll{padding:16px;display:flex;align-items:center;gap:16px}
+.die{width:86px;height:86px;flex:none;background:#fff;border:4px solid #1E1B3A;border-radius:20px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;box-shadow:0 5px 0 #1E1B3A}
+.die i{border-radius:50%;margin:3px}.die i.on{background:#1E1B3A}
+.die.rolling{animation:shake .12s linear infinite}
+@keyframes shake{0%{transform:rotate(-9deg)}50%{transform:rotate(9deg) translateY(-4px)}100%{transform:rotate(-9deg)}}
+.tlist{padding:10px;display:flex;flex-direction:column;gap:6px}
+.titem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:14px;border:3px solid transparent}
+.titem.cur{border-color:var(--line);background:var(--mute)}
+.titem b{font:600 17px Fredoka,sans-serif;display:block}
+.titem small{color:var(--soft);font-size:13px}
+.titem .grow{flex:1}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.log{padding:12px 14px;font-size:14px;max-height:190px;overflow:auto}
+.log p{margin:0 0 5px;color:var(--soft)}.log p:first-child{color:var(--ink);font-weight:600}
+</style>
+
+<style>
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,243,220,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:14px;z-index:60}
+.modal.open{display:flex}
+.mbox{max-width:820px;width:100%;max-height:94vh;overflow:auto;padding:22px clamp(16px,3vw,32px) 24px;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.qhead .chip{font-size:17px;padding:4px 14px}
+.qhead .who{margin-left:auto;display:flex;align-items:center;gap:8px;font:600 18px Fredoka,sans-serif}
+.qtitle{font:700 20px Fredoka,sans-serif;color:var(--soft);margin:0 0 6px}
+.qtext{font:600 clamp(22px,3.3vw,40px)/1.25 Lexend,sans-serif;margin:8px 0 18px;text-wrap:balance}
+.tbar img{flex:none}
+.tbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tbar div{flex:1;height:14px;border:3px solid var(--line);border-radius:99px;overflow:hidden;background:var(--mute)}
+.tbar i{display:block;height:100%;width:100%;background:var(--cc)}
+.tbar b{font:700 22px Fredoka,sans-serif;min-width:2.2em;text-align:right}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.choice{font:600 clamp(18px,2.2vw,26px) Lexend,sans-serif;text-align:left;justify-content:flex-start;min-height:64px}
+.choice.good{background:#19B394;color:#fff}.choice.bad{background:#FF5A4E;color:#fff}
+.ans{border:3px dashed var(--line);border-radius:16px;padding:12px 16px;font:600 clamp(18px,2.4vw,28px) Lexend,sans-serif;margin-bottom:14px;background:var(--mute)}
+.ans small{display:block;font:600 13px Fredoka,sans-serif;color:var(--soft)}
+.judge{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.linkb{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;font:500 14px Lexend,sans-serif;padding:8px;min-height:44px}
+.result{font:700 30px Fredoka,sans-serif;margin:0 0 10px}
+.winbox{text-align:center}
+.podium{position:relative;max-width:520px;margin:0 auto}.podium>img{width:100%;display:block;-webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 55%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 55%,#000 70%,transparent 100%)}.podium .champ{position:absolute;left:50%;top:56%;width:24%;transform:translate(-50%,-100%);animation:bob .6s ease-in-out infinite alternate}
+.winbox h2{font-size:clamp(34px,5vw,56px);margin:8px 0}
+.arow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:2px dashed var(--mute)}
+.arow b{font:600 18px Fredoka,sans-serif;min-width:7em}
+.wchips{display:flex;gap:6px;flex-wrap:wrap}
+.wchips button{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.wchips button.off{background:var(--mute)!important;opacity:.6}
+#fx{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:90;overflow:hidden}
+#fx i{position:absolute;top:-20px;width:12px;height:18px;border:2px solid #1E1B3A;border-radius:3px;animation:fall 2.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+
+<style>
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.deck{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.deck h3{font-size:22px}
+.deck .chips{display:flex;flex-wrap:wrap;gap:6px}
+.deck .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.ed{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}}
+.crow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.swatch{width:44px;height:44px;flex:none;border-radius:12px;border:3px solid var(--line);cursor:pointer}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.filters button{cursor:pointer}
+.filters .chip{min-height:36px;font-size:14px}
+.filters .chip.off{opacity:.45}
+.qrow{border:3px solid var(--line);border-left:12px solid var(--cc);border-radius:16px;padding:10px;margin-bottom:10px;background:var(--paper);display:grid;gap:8px}
+.qmeta{display:flex;gap:8px}
+.qmeta select{flex:1}
+.xb{width:44px;height:44px;flex:none;border:3px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer;font:700 20px Fredoka,sans-serif;color:var(--ink)}
+details.bulk{margin:12px 0}
+details.bulk summary{cursor:pointer;font:600 16px Fredoka,sans-serif;padding:6px 0}
+pre.fmt{background:var(--mute);padding:10px;border-radius:12px;font-size:13px;white-space:pre-wrap;margin:8px 0}
+.qboard{display:grid;gap:10px;width:100%;max-width:1150px}
+.qcat{background:var(--cc);border:4px solid var(--line);border-radius:16px;padding:8px 6px;text-align:center;font:700 clamp(13px,1.6vw,20px) Fredoka,sans-serif;color:#1E1B3A;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:62px}
+.qv{border:4px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 5px 0 var(--line);font:700 clamp(22px,3.2vw,44px) Fredoka,sans-serif;color:var(--cc);-webkit-text-stroke:1.5px #1E1B3A;min-height:clamp(64px,10vh,110px);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
+button.qv:hover{transform:translateY(-3px) scale(1.03)}
+.qv.done{background:var(--tc);cursor:default}.qv.done span{font-size:.6em;color:#fff;-webkit-text-stroke:0}
+.qv.gone{background:var(--mute);cursor:default;opacity:.55}.qv.gone span{color:var(--soft);-webkit-text-stroke:0;font-size:.6em;text-decoration:line-through}
+.c4wrap{display:flex;flex-direction:column}
+.c4h{display:grid;gap:2%;padding:0 3%;height:12%}
+.c4h button{background:none;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;animation:bob .7s ease-in-out infinite alternate}
+.c4h button[disabled]{opacity:.2;animation:none;cursor:default}
+.c4{flex:1;display:grid;gap:2%;padding:3%;background:#3D7BFF;border:5px solid var(--line);border-radius:24px;box-shadow:0 8px 0 var(--line)}
+.hole{background:#FFF3DC;border:3px solid var(--line);border-radius:50%;cursor:pointer;position:relative;overflow:hidden;box-shadow:inset 0 4px 0 rgba(30,27,58,.25)}
+.disc{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.disc img{width:82%;height:auto}
+.hole.drop .disc{animation:drop .55s cubic-bezier(.5,0,.6,1.4)}
+@keyframes drop{from{transform:translateY(-700%)}}
+.hole.win{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--line);animation:pulse2 .7s ease-in-out infinite alternate}
+.mem{display:grid;gap:12px;width:100%;max-width:1150px}
+.mcard{border:4px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);min-height:clamp(96px,15vh,160px);padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;position:relative;color:#1E1B3A}
+.mcard.back{cursor:pointer;background-color:#FF4F8B;background-image:url(img/card-back.webp),radial-gradient(rgba(255,255,255,.4) 3px,transparent 3px);background-size:auto 100%,18px 18px;background-position:center,0 0;background-repeat:no-repeat,repeat;transition:transform .12s}
+.mcard.back:hover{transform:translateY(-3px) rotate(-1deg)}
+.mcard.back b{font:700 clamp(40px,5vw,64px) Fredoka,sans-serif;color:#fff;-webkit-text-stroke:2px #1E1B3A}
+.mcard.up{background:#fff;border-top:12px solid var(--cc);animation:pop .25s ease-out}
+.mcard.up small{font:700 12px Fredoka,sans-serif;color:var(--soft);text-transform:uppercase}
+.mcard.up span{font:600 clamp(14px,1.6vw,20px)/1.25 Lexend,sans-serif}
+.mcard.got{background:var(--tc)}.mcard.got span,.mcard.got small{color:#fff}
+.mcard .mt{position:absolute;right:-8px;top:-14px;width:40px}
+.lanes{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1250px}
+.lane{display:flex;align-items:center;gap:10px;background:#fff;border:4px solid var(--line);border-radius:18px;padding:8px 10px;box-shadow:0 5px 0 var(--line)}
+.lane.cur{background:var(--tc)}.lane.cur .lname{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.lname{flex:none;width:8.5em;display:flex;align-items:center;gap:6px;font:700 17px Fredoka,sans-serif;color:#1E1B3A}
+.track{flex:1;display:grid;gap:3px;position:relative;height:clamp(48px,8vh,70px)}
+.track i{background:#FFF3DC;border:2px solid var(--line);border-radius:8px;display:flex;align-items:flex-end;justify-content:center;font:600 11px Fredoka,sans-serif;font-style:normal;color:#5F587C;padding-bottom:2px}
+.track i.st{background:#C9F0E5;font-size:13px;color:#1E1B3A}
+.track i.fin{background-color:#fff;background-image:linear-gradient(45deg,#1E1B3A 25%,transparent 25%,transparent 75%,#1E1B3A 75%),linear-gradient(45deg,#1E1B3A 25%,transparent 25%,transparent 75%,#1E1B3A 75%);background-size:12px 12px;background-position:0 0,6px 6px}
+.pawn.lp{top:100%;transform:translate(-50%,-96%)}
+.fart{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--gc);background-image:radial-gradient(rgba(30,27,58,.08) 2px,transparent 2px);background-size:16px 16px;display:flex;align-items:center;justify-content:center;gap:4%;padding:5% 8%}
+.fart .fp{position:absolute;right:6%;bottom:4%;width:26%;filter:drop-shadow(0 3px 0 rgba(30,27,58,.3))}
+.fq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:64%;margin-right:20%}
+.fq b{border:3px solid #1E1B3A;border-radius:9px;font:700 15px Fredoka,sans-serif;color:#fff;-webkit-text-stroke:1px #1E1B3A;text-align:center;padding:5px 0;box-shadow:0 3px 0 #1E1B3A}
+.f4{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:56%;margin-right:22%;background:#3D7BFF;border:3px solid #1E1B3A;border-radius:12px;padding:7px;box-shadow:0 4px 0 #1E1B3A}
+.f4 i{aspect-ratio:1;border-radius:50%;background:#FFF3DC;border:2px solid #1E1B3A}
+.fm{position:relative;width:64%;height:80%;margin-right:20%}
+.fm b{position:absolute;top:8%;width:38%;height:84%;border:3px solid #1E1B3A;border-radius:12px;box-shadow:0 4px 0 #1E1B3A;display:flex;align-items:center;justify-content:center;font:700 34px Fredoka,sans-serif;color:#fff;-webkit-text-stroke:1.5px #1E1B3A;background:#FF4F8B;left:0}
+.fm b.u{background:#fff;border-top:9px solid var(--cc);font:600 14px Lexend,sans-serif;color:#1E1B3A;-webkit-text-stroke:0;left:31%}
+.fm b.u+b.u{left:62%}
+.f-race{padding:8% 6% 4%}.fr{width:100%;display:flex;flex-direction:column;gap:10px}
+.fr div{position:relative;height:28px;background:#fff;border:3px solid #1E1B3A;border-radius:12px;background-image:linear-gradient(90deg,transparent 88%,#1E1B3A 88%,#1E1B3A 90%,transparent 90%,transparent 92%,#1E1B3A 92%,#1E1B3A 94%,transparent 94%)}
+.fr img{position:absolute;bottom:2px;height:46px;transform:translateX(-50%)}
+.fw{width:46%;aspect-ratio:1;border-radius:50%;border:4px solid #1E1B3A;background:conic-gradient(#FF4F8B 0 60deg,#3D7BFF 0 120deg,#FFB800 0 180deg,#19B394 0 240deg,#8C5CF6 0 300deg,#FF7A2F 0);box-shadow:0 5px 0 #1E1B3A;margin-right:18%}
+.fwp{position:absolute;top:6%;left:calc(41% - 10px);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #1E1B3A}
+</style>
+
+<div id="modal" class="modal" role="dialog" aria-modal="true"><div class="mbox card" id="mbox"></div></div>
+<div id="toast" class="toast" role="status"></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script type="application/json" id="b2y-decks">
+[{"id":"mix-a1a2","name":"English Mix — A1/A2","level":"Collège (6e-4e)","cats":[{"n":"Grammar","col":"#FF4F8B"},{"n":"Vocabulary","col":"#3D7BFF"},{"n":"Culture","col":"#FFB800"},{"n":"Speak!","col":"#19B394"},{"n":"Pronunciation","col":"#8C5CF6"},{"n":"Translate","col":"#FF7A2F"}],"qs":[{"c":0,"t":"mcq","q":"She ___ to school every day.","a":"goes","w":["go","going"]},{"c":0,"t":"mcq","q":"Yesterday, we ___ a film.","a":"watched","w":["watch","watching"]},{"c":0,"t":"open","q":"Give the past form of 'buy'.","a":"bought"},{"c":0,"t":"mcq","q":"There ___ two cats in the garden.","a":"are","w":["is","be"]},{"c":0,"t":"open","q":"Make this sentence negative: 'He likes pizza.'","a":"He doesn't like pizza."},{"c":0,"t":"mcq","q":"Look outside! It ___ .","a":"is raining","w":["rains","rain"]},{"c":0,"t":"mcq","q":"I'm ___ than my brother.","a":"taller","w":["more tall","tallest"]},{"c":0,"t":"open","q":"Turn it into a question: 'They live in London.' (Where…?)","a":"Where do they live?"},{"c":0,"t":"tf","q":"'Childs' is the plural of 'child'.","a":"False"},{"c":0,"t":"mcq","q":"___ you like chocolate?","a":"Do","w":["Does","Are"]},{"c":0,"t":"open","q":"Give the past form of 'go'.","a":"went"},{"c":0,"t":"mcq","q":"Tomorrow I ___ visit my grandma.","a":"am going to","w":["going","went"]},{"c":1,"t":"open","q":"Name 5 colours in 20 seconds!","a":"e.g. red, blue, green, yellow, purple"},{"c":1,"t":"mcq","q":"What is the opposite of 'cheap'?","a":"expensive","w":["small","easy"]},{"c":1,"t":"mcq","q":"Where do you buy bread?","a":"at the bakery","w":["at the library","at the post office"]},{"c":1,"t":"open","q":"Name 4 rooms in a house.","a":"e.g. kitchen, bedroom, bathroom, living room"},{"c":1,"t":"mcq","q":"Which one is NOT a fruit?","a":"a cabbage","w":["a pear","a cherry"]},{"c":1,"t":"open","q":"How do you say « parapluie » in English?","a":"an umbrella"},{"c":1,"t":"mcq","q":"Your mother's brother is your…","a":"uncle","w":["cousin","nephew"]},{"c":1,"t":"open","q":"Name 3 school subjects.","a":"e.g. maths, history, science"},{"c":1,"t":"tf","q":"'Library' means « librairie ».","a":"False"},{"c":1,"t":"mcq","q":"You have breakfast in the…","a":"morning","w":["evening","night"]},{"c":1,"t":"open","q":"Name 5 animals in 20 seconds!","a":"e.g. dog, cat, horse, lion, rabbit"},{"c":1,"t":"mcq","q":"What do you wear on your feet?","a":"shoes","w":["gloves","a scarf"]},{"c":2,"t":"mcq","q":"What is the capital of Scotland?","a":"Edinburgh","w":["Glasgow","Aberdeen"]},{"c":2,"t":"mcq","q":"What is the name of the famous big bell in London's clock tower?","a":"Big Ben","w":["Little John","Old Tom"]},{"c":2,"t":"mcq","q":"How many states are there in the USA?","a":"50","w":["48","52"]},{"c":2,"t":"tf","q":"In the UK, people drive on the left.","a":"True"},{"c":2,"t":"mcq","q":"What is Ireland's national day?","a":"St Patrick's Day","w":["Bonfire Night","Thanksgiving"]},{"c":2,"t":"mcq","q":"Which city is called 'The Big Apple'?","a":"New York","w":["Los Angeles","Chicago"]},{"c":2,"t":"mcq","q":"What is the currency of the UK?","a":"the pound (£)","w":["the euro","the dollar"]},{"c":2,"t":"mcq","q":"Which animal is a famous symbol of Australia?","a":"the kangaroo","w":["the bear","the lion"]},{"c":2,"t":"tf","q":"Thanksgiving is celebrated in the USA in November.","a":"True"},{"c":2,"t":"mcq","q":"What is the capital of Canada?","a":"Ottawa","w":["Toronto","Vancouver"]},{"c":2,"t":"mcq","q":"On 5th November, British people celebrate…","a":"Bonfire Night","w":["Halloween","Boxing Day"]},{"c":2,"t":"mcq","q":"What colours are on the flag of the USA?","a":"red, white and blue","w":["green, white and red","red and yellow"]},{"c":3,"t":"open","q":"Talk about your best friend for 20 seconds.","a":"Teacher decides"},{"c":3,"t":"open","q":"Describe your bedroom in 3 sentences.","a":"Teacher decides"},{"c":3,"t":"open","q":"What did you do last weekend? Give 3 details.","a":"Teacher decides"},{"c":3,"t":"open","q":"Say 3 things you can do and 1 thing you can't do.","a":"Teacher decides"},{"c":3,"t":"open","q":"Describe the weather today.","a":"Teacher decides"},{"c":3,"t":"open","q":"Spell your first name in English.","a":"Teacher decides"},{"c":3,"t":"open","q":"What's your favourite food? Why?","a":"Teacher decides"},{"c":3,"t":"open","q":"Introduce yourself in 4 sentences.","a":"Teacher decides"},{"c":3,"t":"open","q":"Describe a classmate. The class guesses who it is!","a":"Teacher decides"},{"c":3,"t":"open","q":"Count from 20 down to 1 as fast as you can.","a":"Teacher decides"},{"c":3,"t":"open","q":"Describe your morning routine (I get up at…).","a":"Teacher decides"},{"c":3,"t":"open","q":"Give 2 classroom rules: You must… / You mustn't…","a":"Teacher decides"},{"c":4,"t":"mcq","q":"Which word has a silent letter?","a":"knife","w":["kite","nice"]},{"c":4,"t":"open","q":"How many syllables are there in 'vegetable'?","a":"3 — VEG-ta-ble"},{"c":4,"t":"mcq","q":"Where is the stress in 'banana'?","a":"ba-NA-na","w":["BA-na-na","ba-na-NA"]},{"c":4,"t":"mcq","q":"Which word rhymes with 'blue'?","a":"shoe","w":["blow","glove"]},{"c":4,"t":"mcq","q":"How do you pronounce the -ed in 'watched'?","a":"/t/","w":["/d/","/ɪd/"]},{"c":4,"t":"mcq","q":"How do you pronounce the -ed in 'wanted'?","a":"/ɪd/","w":["/t/","/d/"]},{"c":4,"t":"mcq","q":"Which word has the 'th' sound /θ/?","a":"three","w":["tree","free"]},{"c":4,"t":"open","q":"Say it 3 times, fast: 'She sells seashells by the seashore.'","a":"Teacher decides"},{"c":4,"t":"mcq","q":"Which word has a different vowel sound?","a":"car","w":["cat","hat"]},{"c":4,"t":"tf","q":"The 'h' in 'hour' is silent.","a":"True"},{"c":4,"t":"mcq","q":"Where is the stress in 'computer'?","a":"com-PU-ter","w":["COM-pu-ter","com-pu-TER"]},{"c":4,"t":"open","q":"Say the alphabet from A to J.","a":"Teacher decides"},{"c":5,"t":"open","q":"« J'ai 12 ans. »","a":"I'm 12 (years old)."},{"c":5,"t":"open","q":"« Il fait beau aujourd'hui. »","a":"It's sunny / nice today."},{"c":5,"t":"open","q":"« Je n'aime pas les maths. »","a":"I don't like maths."},{"c":5,"t":"open","q":"« Où est la gare ? »","a":"Where is the station?"},{"c":5,"t":"open","q":"« Elle a deux frères. »","a":"She has (got) two brothers."},{"c":5,"t":"open","q":"« Je me lève à sept heures. »","a":"I get up at seven (o'clock)."},{"c":5,"t":"open","q":"« Tu peux m'aider ? »","a":"Can you help me?"},{"c":5,"t":"open","q":"« Nous sommes allés à la plage hier. »","a":"We went to the beach yesterday."},{"c":5,"t":"open","q":"« Combien ça coûte ? »","a":"How much is it? / How much does it cost?"},{"c":5,"t":"open","q":"« Mon chat est plus petit que ton chien. »","a":"My cat is smaller than your dog."},{"c":5,"t":"open","q":"« Qu'est-ce que tu fais le week-end ? »","a":"What do you do at the weekend?"},{"c":5,"t":"open","q":"« J'ai faim ! »","a":"I'm hungry!"}],"lang":"en"},{"id":"speak-a2b1","name":"Speaking Challenges — A2/B1","level":"Collège (4e-3e)","cats":[{"n":"Describe","col":"#3D7BFF"},{"n":"Opinion","col":"#FF4F8B"},{"n":"Imagine","col":"#19B394"}],"qs":[{"c":0,"t":"open","q":"Describe your town in 30 seconds.","a":"Useful: There is… / There are… / It's near…"},{"c":0,"t":"open","q":"Describe your favourite place in the school.","a":"Useful: I like it because… / You can…"},{"c":0,"t":"open","q":"Describe a famous person without saying their name. The class guesses!","a":"Useful: He/She is… / He/She has… / He/She is famous for…"},{"c":0,"t":"open","q":"Describe your dream house.","a":"Useful: It would have… / There would be…"},{"c":0,"t":"open","q":"Describe your perfect Saturday.","a":"Useful: First… then… after that… finally…"},{"c":0,"t":"open","q":"Describe a member of your family.","a":"Useful: He/She looks… / He/She is really…"},{"c":0,"t":"open","q":"Describe a typical British breakfast.","a":"e.g. eggs, bacon, sausages, beans, toast, tea"},{"c":0,"t":"open","q":"Describe what you can see from your bedroom window.","a":"Useful: In the foreground… / In the background…"},{"c":1,"t":"open","q":"Should students wear a school uniform? Why?","a":"Useful: I think… / In my opinion… / because…"},{"c":1,"t":"open","q":"Are video games good or bad for teenagers?","a":"Useful: On the one hand… on the other hand…"},{"c":1,"t":"open","q":"Is it better to live in a city or in the countryside?","a":"Useful: …is better than… because…"},{"c":1,"t":"open","q":"Should homework be banned?","a":"Useful: I agree / I disagree because…"},{"c":1,"t":"open","q":"Can social networks be dangerous? Give an example.","a":"Useful: For example… / That's why…"},{"c":1,"t":"open","q":"Cats or dogs? Convince the class!","a":"Useful: The best thing about… is…"},{"c":1,"t":"open","q":"Why is it important to learn English?","a":"Useful: It helps you to… / You can…"},{"c":1,"t":"open","q":"Should mobile phones be allowed at school?","a":"Useful: They should / shouldn't… because…"},{"c":2,"t":"open","q":"You win one million euros. What do you do?","a":"Useful: I would… / First, I would…"},{"c":2,"t":"open","q":"You are the head teacher for one day. What do you change?","a":"Useful: I would… / Students could…"},{"c":2,"t":"open","q":"You can visit any country tomorrow. Where do you go? Why?","a":"Useful: I would go to… because…"},{"c":2,"t":"open","q":"You meet a famous person. Who is it? Ask them 2 questions.","a":"Check the question forms: Do you…? / What…? / Why…?"},{"c":2,"t":"open","q":"You are invisible for a day. What do you do?","a":"Useful: I would… / I wouldn't…"},{"c":2,"t":"open","q":"You can have one superpower. Which one? Why?","a":"Useful: I'd like to be able to…"},{"c":2,"t":"open","q":"You're stuck on a desert island. Name 3 objects you take and say why.","a":"Useful: I would take… because…"},{"c":2,"t":"open","q":"Describe life in the year 2100.","a":"Useful: People will… / There will be…"}],"lang":"en"},{"id":"mix-es","name":"Español — Mezcla A1/A2","level":"Collège (A1/A2)","lang":"es","cats":[{"n":"Gramática","col":"#FF4F8B","ic":0},{"n":"Vocabulario","col":"#3D7BFF","ic":1},{"n":"Cultura","col":"#FFB800","ic":2},{"n":"¡Habla!","col":"#19B394","ic":3},{"n":"Pronunciación","col":"#8C5CF6","ic":4},{"n":"Traducción","col":"#FF7A2F","ic":5}],"qs":[{"c":0,"t":"mcq","q":"Yo ___ español.","a":"hablo","w":["habla","hablas"]},{"c":0,"t":"mcq","q":"Ella ___ en Madrid.","a":"vive","w":["vivo","vives"]},{"c":0,"t":"mcq","q":"Nosotros ___ alumnos.","a":"somos","w":["estamos","son"]},{"c":0,"t":"mcq","q":"Hoy ___ cansado. (estar)","a":"estoy","w":["soy","es"]},{"c":0,"t":"open","q":"Pon en plural: «el libro rojo»","a":"los libros rojos"},{"c":0,"t":"mcq","q":"Me ___ los perros.","a":"gustan","w":["gusta","gusto"]},{"c":0,"t":"mcq","q":"Ayer ___ al cine. (yo, ir)","a":"fui","w":["voy","iré"]},{"c":0,"t":"tf","q":"«La mano» es femenino.","a":"True"},{"c":1,"t":"open","q":"Di 5 colores en 20 segundos.","a":"p. ej. rojo, azul, verde, amarillo, negro"},{"c":1,"t":"mcq","q":"¿Qué es lo contrario de «grande»?","a":"pequeño","w":["alto","largo"]},{"c":1,"t":"mcq","q":"El hermano de mi madre es mi…","a":"tío","w":["primo","abuelo"]},{"c":1,"t":"open","q":"Nombra 4 asignaturas del colegio.","a":"p. ej. matemáticas, historia, inglés, música"},{"c":1,"t":"mcq","q":"¿Dónde compras el pan?","a":"en la panadería","w":["en la biblioteca","en la farmacia"]},{"c":1,"t":"open","q":"¿Cómo se dice « parapluie » en español?","a":"el paraguas"},{"c":1,"t":"mcq","q":"¿Qué animal NO es doméstico?","a":"el león","w":["el gato","el perro"]},{"c":1,"t":"tf","q":"«Embarazada» significa « embarrassée ».","a":"False"},{"c":2,"t":"mcq","q":"¿Cuál es la capital de España?","a":"Madrid","w":["Barcelona","Sevilla"]},{"c":2,"t":"mcq","q":"¿En qué país está Machu Picchu?","a":"en Perú","w":["en México","en Chile"]},{"c":2,"t":"mcq","q":"¿Qué comen los españoles a medianoche en Nochevieja?","a":"doce uvas","w":["doce aceitunas","un turrón"]},{"c":2,"t":"tf","q":"En México se celebra el Día de Muertos.","a":"True"},{"c":2,"t":"mcq","q":"¿Qué pintor español pintó el «Guernica»?","a":"Picasso","w":["Dalí","Goya"]},{"c":2,"t":"mcq","q":"¿Cuál es la moneda de México?","a":"el peso","w":["el euro","el dólar"]},{"c":2,"t":"mcq","q":"La Tomatina es una fiesta con…","a":"tomates","w":["naranjas","harina"]},{"c":2,"t":"mcq","q":"¿Qué océano está al oeste de España?","a":"el océano Atlántico","w":["el océano Pacífico","el océano Índico"]},{"c":3,"t":"open","q":"Preséntate en 4 frases.","a":"El profesor decide"},{"c":3,"t":"open","q":"Describe a tu mejor amigo o amiga.","a":"El profesor decide"},{"c":3,"t":"open","q":"¿Qué hiciste el fin de semana pasado?","a":"El profesor decide"},{"c":3,"t":"open","q":"Describe tu habitación.","a":"El profesor decide"},{"c":3,"t":"open","q":"¿Qué tiempo hace hoy?","a":"El profesor decide"},{"c":3,"t":"open","q":"Deletrea tu nombre en español.","a":"El profesor decide"},{"c":3,"t":"open","q":"¿Cuál es tu comida favorita? ¿Por qué?","a":"El profesor decide"},{"c":3,"t":"open","q":"Cuenta de 20 a 0 lo más rápido posible.","a":"El profesor decide"},{"c":4,"t":"mcq","q":"¿Qué letra no se pronuncia en «hola»?","a":"la h","w":["la o","la l"]},{"c":4,"t":"mcq","q":"¿Dónde está la sílaba fuerte en «canción»?","a":"can-CIÓN","w":["CAN-ción","las dos igual"]},{"c":4,"t":"open","q":"Di 3 veces rápido: «Tres tristes tigres tragaban trigo en un trigal».","a":"El profesor decide"},{"c":4,"t":"mcq","q":"En «guitarra», la «u»…","a":"no se pronuncia","w":["se pronuncia [u]","se pronuncia [v]"]},{"c":4,"t":"mcq","q":"¿Qué palabra tiene el sonido de la «jota»?","a":"gente","w":["gato","guerra"]},{"c":4,"t":"mcq","q":"¿Cuántas sílabas tiene «mariposa»?","a":"4","w":["3","5"]},{"c":4,"t":"open","q":"Pronuncia «perro» y «pero». ¿Cuál es la diferencia?","a":"«rr» fuerte (vibrante múltiple) / «r» suave"},{"c":4,"t":"tf","q":"La «z» de «zapato» se pronuncia como la « z » francesa.","a":"False"},{"c":5,"t":"open","q":"« J'ai 12 ans. »","a":"Tengo 12 años."},{"c":5,"t":"open","q":"« Il fait chaud. »","a":"Hace calor."},{"c":5,"t":"open","q":"« Je n'aime pas les maths. »","a":"No me gustan las matemáticas."},{"c":5,"t":"open","q":"« Où est la gare ? »","a":"¿Dónde está la estación?"},{"c":5,"t":"open","q":"« Elle a deux frères. »","a":"Tiene dos hermanos."},{"c":5,"t":"open","q":"« Je me lève à sept heures. »","a":"Me levanto a las siete."},{"c":5,"t":"open","q":"« Combien ça coûte ? »","a":"¿Cuánto cuesta?"},{"c":5,"t":"open","q":"« J'ai faim ! »","a":"¡Tengo hambre!"}]},{"id":"mix-de","name":"Deutsch — Mix A1/A2","level":"Collège (A1/A2)","lang":"de","cats":[{"n":"Grammatik","col":"#FF4F8B","ic":0},{"n":"Wortschatz","col":"#3D7BFF","ic":1},{"n":"Kultur","col":"#FFB800","ic":2},{"n":"Sprechen!","col":"#19B394","ic":3},{"n":"Aussprache","col":"#8C5CF6","ic":4},{"n":"Übersetzen","col":"#FF7A2F","ic":5}],"qs":[{"c":0,"t":"mcq","q":"Ich ___ aus Frankreich.","a":"komme","w":["kommst","kommt"]},{"c":0,"t":"mcq","q":"Du ___ Fußball.","a":"spielst","w":["spiele","spielen"]},{"c":0,"t":"mcq","q":"Das ist ___ Hund.","a":"der","w":["die","das"]},{"c":0,"t":"mcq","q":"Ich habe ___ Bruder.","a":"einen","w":["ein","eine"]},{"c":0,"t":"mcq","q":"Wir ___ müde.","a":"sind","w":["seid","ist"]},{"c":0,"t":"open","q":"Verneine: «Ich habe einen Hund.»","a":"Ich habe keinen Hund."},{"c":0,"t":"mcq","q":"Heute ___ ich ins Kino.","a":"gehe","w":["gehst","geht"]},{"c":0,"t":"tf","q":"«Das Mädchen» ist ein Neutrum.","a":"True"},{"c":1,"t":"open","q":"Nenne 5 Farben in 20 Sekunden.","a":"z. B. rot, blau, grün, gelb, schwarz"},{"c":1,"t":"mcq","q":"Was ist das Gegenteil von «groß»?","a":"klein","w":["lang","alt"]},{"c":1,"t":"mcq","q":"Der Bruder meiner Mutter ist mein…","a":"Onkel","w":["Cousin","Opa"]},{"c":1,"t":"open","q":"Nenne 4 Schulfächer.","a":"z. B. Mathe, Deutsch, Englisch, Sport"},{"c":1,"t":"mcq","q":"Wo kauft man Brot?","a":"in der Bäckerei","w":["in der Bibliothek","in der Apotheke"]},{"c":1,"t":"open","q":"Wie sagt man « parapluie » auf Deutsch?","a":"der Regenschirm"},{"c":1,"t":"mcq","q":"Welches Wort ist KEIN Tier?","a":"der Tisch","w":["die Katze","der Hund"]},{"c":1,"t":"tf","q":"«Das Gift» bedeutet « le cadeau ».","a":"False"},{"c":2,"t":"mcq","q":"Was ist die Hauptstadt von Deutschland?","a":"Berlin","w":["München","Hamburg"]},{"c":2,"t":"mcq","q":"Welche Farben hat die deutsche Flagge?","a":"Schwarz, Rot, Gold","w":["Blau, Weiß, Rot","Grün, Weiß, Rot"]},{"c":2,"t":"mcq","q":"In welcher Stadt findet das Oktoberfest statt?","a":"in München","w":["in Berlin","in Köln"]},{"c":2,"t":"tf","q":"Man spricht auch in Österreich Deutsch.","a":"True"},{"c":2,"t":"mcq","q":"Was ist die Hauptstadt von Österreich?","a":"Wien","w":["Salzburg","Graz"]},{"c":2,"t":"mcq","q":"Wann fiel die Berliner Mauer?","a":"1989","w":["1961","1945"]},{"c":2,"t":"mcq","q":"Welcher Komponist wurde in Bonn geboren?","a":"Beethoven","w":["Mozart","Chopin"]},{"c":2,"t":"mcq","q":"Was isst man oft auf dem Weihnachtsmarkt?","a":"Lebkuchen","w":["Paella","Sushi"]},{"c":3,"t":"open","q":"Stell dich in 4 Sätzen vor.","a":"Die Lehrkraft entscheidet"},{"c":3,"t":"open","q":"Beschreib deinen besten Freund oder deine beste Freundin.","a":"Die Lehrkraft entscheidet"},{"c":3,"t":"open","q":"Was hast du am Wochenende gemacht?","a":"Die Lehrkraft entscheidet"},{"c":3,"t":"open","q":"Beschreib dein Zimmer.","a":"Die Lehrkraft entscheidet"},{"c":3,"t":"open","q":"Wie ist das Wetter heute?","a":"Die Lehrkraft entscheidet"},{"c":3,"t":"open","q":"Buchstabiere deinen Vornamen auf Deutsch.","a":"Die Lehrkraft entscheidet"},{"c":3,"t":"open","q":"Was ist dein Lieblingsessen? Warum?","a":"Die Lehrkraft entscheidet"},{"c":3,"t":"open","q":"Zähl so schnell wie möglich von 20 bis 0.","a":"Die Lehrkraft entscheidet"},{"c":4,"t":"mcq","q":"Wie spricht man «ei» in «drei» aus?","a":"wie « aï »","w":["wie « é »","wie « i »"]},{"c":4,"t":"mcq","q":"Wie spricht man «ie» in «Liebe» aus?","a":"wie ein langes « i »","w":["wie « aï »","wie « i-é »"]},{"c":4,"t":"mcq","q":"Das «w» in «Wasser» klingt wie…","a":"ein französisches « v »","w":["ein englisches « w »","ein « b »"]},{"c":4,"t":"open","q":"Sag 3-mal schnell: «Fischers Fritz fischt frische Fische.»","a":"Die Lehrkraft entscheidet"},{"c":4,"t":"mcq","q":"Das «z» in «Zeit» klingt wie…","a":"« ts »","w":["« z »","« s »"]},{"c":4,"t":"mcq","q":"Wie viele Silben hat «Schokolade»?","a":"4","w":["3","5"]},{"c":4,"t":"open","q":"Sprich «ich» und «ach» aus. Was ist der Unterschied?","a":"ich-Laut (weich, vorne) / ach-Laut (hinten, im Rachen)"},{"c":4,"t":"tf","q":"Das «h» in «gehen» spricht man nicht aus.","a":"True"},{"c":5,"t":"open","q":"« J'ai 12 ans. »","a":"Ich bin 12 (Jahre alt)."},{"c":5,"t":"open","q":"« Il fait chaud. »","a":"Es ist warm / heiß."},{"c":5,"t":"open","q":"« Je n'aime pas les maths. »","a":"Ich mag Mathe nicht."},{"c":5,"t":"open","q":"« Où est la gare ? »","a":"Wo ist der Bahnhof?"},{"c":5,"t":"open","q":"« Elle a deux frères. »","a":"Sie hat zwei Brüder."},{"c":5,"t":"open","q":"« Je me lève à sept heures. »","a":"Ich stehe um sieben Uhr auf."},{"c":5,"t":"open","q":"« Combien ça coûte ? »","a":"Wie viel kostet das?"},{"c":5,"t":"open","q":"« J'ai faim ! »","a":"Ich habe Hunger!"}]},{"id":"mix-it","name":"Italiano — Mix A1/A2","level":"Collège (A1/A2)","lang":"it","cats":[{"n":"Grammatica","col":"#FF4F8B","ic":0},{"n":"Vocabolario","col":"#3D7BFF","ic":1},{"n":"Cultura","col":"#FFB800","ic":2},{"n":"Parla!","col":"#19B394","ic":3},{"n":"Pronuncia","col":"#8C5CF6","ic":4},{"n":"Traduzione","col":"#FF7A2F","ic":5}],"qs":[{"c":0,"t":"mcq","q":"Io ___ italiano.","a":"parlo","w":["parla","parli"]},{"c":0,"t":"mcq","q":"Lei ___ a Roma.","a":"abita","w":["abito","abiti"]},{"c":0,"t":"mcq","q":"Noi ___ studenti.","a":"siamo","w":["sono","siete"]},{"c":0,"t":"mcq","q":"Ho ___ fratello.","a":"un","w":["uno","una"]},{"c":0,"t":"open","q":"Metti al plurale: «il libro rosso»","a":"i libri rossi"},{"c":0,"t":"mcq","q":"Mi ___ i gatti.","a":"piacciono","w":["piace","piaccio"]},{"c":0,"t":"mcq","q":"Ieri ___ al cinema. (io, andare)","a":"sono andato/a","w":["ho andato","vado"]},{"c":0,"t":"tf","q":"«La mano» è femminile.","a":"True"},{"c":1,"t":"open","q":"Di' 5 colori in 20 secondi.","a":"es. rosso, blu, verde, giallo, nero"},{"c":1,"t":"mcq","q":"Qual è il contrario di «grande»?","a":"piccolo","w":["alto","lungo"]},{"c":1,"t":"mcq","q":"Il fratello di mia madre è mio…","a":"zio","w":["cugino","nonno"]},{"c":1,"t":"open","q":"Nomina 4 materie scolastiche.","a":"es. matematica, storia, inglese, musica"},{"c":1,"t":"mcq","q":"Dove compri il pane?","a":"in panetteria","w":["in biblioteca","in farmacia"]},{"c":1,"t":"open","q":"Come si dice « parapluie » in italiano?","a":"l'ombrello"},{"c":1,"t":"mcq","q":"Quale parola NON è un animale?","a":"il tavolo","w":["il gatto","il cane"]},{"c":1,"t":"tf","q":"«Morbido» significa « morbide ».","a":"False"},{"c":2,"t":"mcq","q":"Qual è la capitale d'Italia?","a":"Roma","w":["Milano","Firenze"]},{"c":2,"t":"mcq","q":"In quale città si trova la Torre pendente?","a":"a Pisa","w":["a Venezia","a Napoli"]},{"c":2,"t":"mcq","q":"Quale città è famosa per le gondole?","a":"Venezia","w":["Torino","Bologna"]},{"c":2,"t":"mcq","q":"Chi ha dipinto la «Gioconda»?","a":"Leonardo da Vinci","w":["Michelangelo","Raffaello"]},{"c":2,"t":"tf","q":"La pizza margherita ha i colori della bandiera italiana.","a":"True"},{"c":2,"t":"mcq","q":"Quali colori ha la bandiera italiana?","a":"verde, bianco, rosso","w":["blu, bianco, rosso","verde, giallo, rosso"]},{"c":2,"t":"mcq","q":"Il 6 gennaio arriva…","a":"la Befana","w":["Babbo Natale","il Carnevale"]},{"c":2,"t":"mcq","q":"Qual è il vulcano vicino a Napoli?","a":"il Vesuvio","w":["l'Etna","lo Stromboli"]},{"c":3,"t":"open","q":"Presentati in 4 frasi.","a":"L'insegnante decide"},{"c":3,"t":"open","q":"Descrivi il tuo migliore amico o la tua migliore amica.","a":"L'insegnante decide"},{"c":3,"t":"open","q":"Che cosa hai fatto lo scorso fine settimana?","a":"L'insegnante decide"},{"c":3,"t":"open","q":"Descrivi la tua camera.","a":"L'insegnante decide"},{"c":3,"t":"open","q":"Che tempo fa oggi?","a":"L'insegnante decide"},{"c":3,"t":"open","q":"Fai lo spelling del tuo nome in italiano.","a":"L'insegnante decide"},{"c":3,"t":"open","q":"Qual è il tuo piatto preferito? Perché?","a":"L'insegnante decide"},{"c":3,"t":"open","q":"Conta da 20 a 0 il più velocemente possibile.","a":"L'insegnante decide"},{"c":4,"t":"mcq","q":"Come si pronuncia «ch» in «chiave»?","a":"come « k »","w":["come « ch » francese","come « tch »"]},{"c":4,"t":"mcq","q":"Come si pronuncia «c» in «ciao»?","a":"come « tch »","w":["come « k »","come « s »"]},{"c":4,"t":"mcq","q":"Come si pronuncia «gn» in «gnocchi»?","a":"come « gn » in « montagne »","w":["« g » + « n »","come « n »"]},{"c":4,"t":"open","q":"Di' 3 volte velocemente: «Trentatré trentini entrarono a Trento tutti e trentatré trotterellando.»","a":"L'insegnante decide"},{"c":4,"t":"tf","q":"In «hotel» la «h» non si pronuncia.","a":"True"},{"c":4,"t":"mcq","q":"Quante sillabe ha «pomodoro»?","a":"4","w":["3","5"]},{"c":4,"t":"open","q":"Pronuncia «pala» e «palla». Qual è la differenza?","a":"La doppia «ll» si pronuncia più lunga."},{"c":4,"t":"mcq","q":"Dove cade l'accento in «città»?","a":"cit-TÀ","w":["CIT-tà","su tutte e due"]},{"c":5,"t":"open","q":"« J'ai 12 ans. »","a":"Ho 12 anni."},{"c":5,"t":"open","q":"« Il fait chaud. »","a":"Fa caldo."},{"c":5,"t":"open","q":"« Je n'aime pas les maths. »","a":"Non mi piace la matematica."},{"c":5,"t":"open","q":"« Où est la gare ? »","a":"Dov'è la stazione?"},{"c":5,"t":"open","q":"« Elle a deux frères. »","a":"Ha due fratelli."},{"c":5,"t":"open","q":"« Je me lève à sept heures. »","a":"Mi alzo alle sette."},{"c":5,"t":"open","q":"« Combien ça coûte ? »","a":"Quanto costa?"},{"c":5,"t":"open","q":"« J'ai faim ! »","a":"Ho fame!"}]},{"id":"mix-ca","name":"Català — Barreja A1/A2","level":"Collège (A1/A2)","lang":"ca","cats":[{"n":"Gramàtica","col":"#FF4F8B","ic":0},{"n":"Vocabulari","col":"#3D7BFF","ic":1},{"n":"Cultura","col":"#FFB800","ic":2},{"n":"Parla!","col":"#19B394","ic":3},{"n":"Pronunciació","col":"#8C5CF6","ic":4},{"n":"Traducció","col":"#FF7A2F","ic":5}],"qs":[{"c":0,"t":"mcq","q":"Jo ___ català.","a":"parlo","w":["parla","parles"]},{"c":0,"t":"mcq","q":"Ella ___ a Perpinyà.","a":"viu","w":["visc","vius"]},{"c":0,"t":"mcq","q":"Nosaltres ___ alumnes.","a":"som","w":["sou","són"]},{"c":0,"t":"mcq","q":"Tinc ___ germà.","a":"un","w":["una","uns"]},{"c":0,"t":"open","q":"Posa en plural: «el llibre vermell»","a":"els llibres vermells"},{"c":0,"t":"mcq","q":"M'___ els gats.","a":"agraden","w":["agrada","agrado"]},{"c":0,"t":"mcq","q":"Ahir ___ al cinema. (jo, anar)","a":"vaig anar","w":["vaig","aniré"]},{"c":0,"t":"tf","q":"«La mà» és femení.","a":"True"},{"c":1,"t":"open","q":"Digues 5 colors en 20 segons.","a":"p. ex. vermell, blau, verd, groc, negre"},{"c":1,"t":"mcq","q":"Quin és el contrari de «gran»?","a":"petit","w":["alt","llarg"]},{"c":1,"t":"mcq","q":"El germà de la meva mare és el meu…","a":"oncle","w":["cosí","avi"]},{"c":1,"t":"open","q":"Anomena 4 assignatures de l'escola.","a":"p. ex. matemàtiques, història, anglès, música"},{"c":1,"t":"mcq","q":"On compres el pa?","a":"al forn","w":["a la biblioteca","a la farmàcia"]},{"c":1,"t":"open","q":"Com es diu « parapluie » en català?","a":"el paraigua"},{"c":1,"t":"mcq","q":"Quina paraula NO és un animal?","a":"la taula","w":["el gat","el gos"]},{"c":1,"t":"tf","q":"«Sortir» vol dir el mateix en català i en francès.","a":"True"},{"c":2,"t":"mcq","q":"Quin sant se celebra el 23 d'abril a Catalunya?","a":"Sant Jordi","w":["Sant Joan","Sant Esteve"]},{"c":2,"t":"mcq","q":"Per Sant Jordi es regalen…","a":"llibres i roses","w":["ous de xocolata","torrons"]},{"c":2,"t":"mcq","q":"Quina és la muntanya emblemàtica de la Catalunya del Nord?","a":"el Canigó","w":["el Montseny","el Tibidabo"]},{"c":2,"t":"mcq","q":"Quin és el ball tradicional català?","a":"la sardana","w":["el flamenc","el vals"]},{"c":2,"t":"tf","q":"Les torres humanes catalanes es diuen «castells».","a":"True"},{"c":2,"t":"mcq","q":"Quin arquitecte va dissenyar la Sagrada Família?","a":"Gaudí","w":["Picasso","Miró"]},{"c":2,"t":"mcq","q":"La senyera catalana té…","a":"quatre barres vermelles sobre fons groc","w":["tres franges verdes","una creu blanca"]},{"c":2,"t":"mcq","q":"Quin és el plat típic fet amb pa, tomàquet i oli?","a":"el pa amb tomàquet","w":["la paella","el gaspatxo"]},{"c":3,"t":"open","q":"Presenta't en 4 frases.","a":"El professor decideix"},{"c":3,"t":"open","q":"Descriu el teu millor amic o la teva millor amiga.","a":"El professor decideix"},{"c":3,"t":"open","q":"Què vas fer el cap de setmana passat?","a":"El professor decideix"},{"c":3,"t":"open","q":"Descriu la teva habitació.","a":"El professor decideix"},{"c":3,"t":"open","q":"Quin temps fa avui?","a":"El professor decideix"},{"c":3,"t":"open","q":"Lletreja el teu nom en català.","a":"El professor decideix"},{"c":3,"t":"open","q":"Quin és el teu menjar preferit? Per què?","a":"El professor decideix"},{"c":3,"t":"open","q":"Compta de 20 a 0 tan ràpid com puguis.","a":"El professor decideix"},{"c":4,"t":"mcq","q":"Com es pronuncia «ny» a «Perpinyà»?","a":"com « gn » a « montagne »","w":["com « n »","com « ni »"]},{"c":4,"t":"mcq","q":"Com es pronuncia «x» a «xocolata»?","a":"com « ch » a « chocolat »","w":["com « ks »","com « s »"]},{"c":4,"t":"mcq","q":"Com es pronuncia «tx» a «cotxe»?","a":"com « tch »","w":["com « t »","com « x »"]},{"c":4,"t":"open","q":"Digues 3 vegades ràpid: «Setze jutges d'un jutjat mengen fetge d'un penjat.»","a":"El professor decideix"},{"c":4,"t":"tf","q":"La «h» de «hora» no es pronuncia.","a":"True"},{"c":4,"t":"mcq","q":"Quantes síl·labes té «papallona»?","a":"4","w":["3","5"]},{"c":4,"t":"open","q":"Pronuncia «casa» i «caça». Quina és la diferència?","a":"«s» entre vocals sona com « z » ; «ç» sona com « s »."},{"c":4,"t":"mcq","q":"Com es pronuncia «ll» a «lluna»?","a":"com un « li » molt ràpid","w":["com « l »","com « y »"]},{"c":5,"t":"open","q":"« J'ai 12 ans. »","a":"Tinc 12 anys."},{"c":5,"t":"open","q":"« Il fait chaud. »","a":"Fa calor."},{"c":5,"t":"open","q":"« Je n'aime pas les maths. »","a":"No m'agraden les matemàtiques."},{"c":5,"t":"open","q":"« Où est la gare ? »","a":"On és l'estació?"},{"c":5,"t":"open","q":"« Elle a deux frères. »","a":"Té dos germans."},{"c":5,"t":"open","q":"« Je me lève à sept heures. »","a":"Em llevo a les set."},{"c":5,"t":"open","q":"« Combien ça coûte ? »","a":"Quant costa?"},{"c":5,"t":"open","q":"« J'ai faim ! »","a":"Tinc gana!"}]}]
+</script>
+
+<script>
+(function(){
+var PAL=['#FF4F8B','#3D7BFF','#FFB800','#19B394','#8C5CF6','#FF7A2F'];
+var CATPAL=['#FF4F8B','#3D7BFF','#FFB800','#19B394','#8C5CF6','#FF7A2F','#FF5A4E','#5BC0EB','#9BCB3C','#F7A6C8'];
+var TINT=['#FFD6E5','#D6E3FF','#FFECB3','#C9F0E5','#E5DAFF','#FFDDC9'];
+var TEAM_DEF=['Foxes','Pandas','Owls','Tigers','Koalas','Penguins'];
+var INK='#1E1B3A';
+var KEYS={decks:'b2y-boardpop-decks',game:'b2y-boardpop-game',prefs:'b2y-boardpop-prefs'};
+var GAMES={
+ snakes:{n:'Snakes & Ladders',fr:'Serpents et échelles',col:'#C9F0E5',d:'Course classique : les échelles font monter, les serpents font descendre. Plateau de 30, 50 ou 100 cases, tiré au hasard.'},
+ goose:{n:'Goose Race',fr:"Jeu de l'oie",col:'#FFECB3',d:"Oies, pont, auberge, puits, labyrinthe… Les cases spéciales deviennent des défis de questions."},
+ trivia:{n:'Pie Quest',fr:'La roue des parts',col:'#FFD6E5',d:'Tournez autour de la roue, répondez par catégorie et gagnez une part de chaque couleur sur les cases QG.'},
+ tictac:{n:'Tic-Tac-Know',fr:'Le morpion des questions',col:'#D6E3FF',d:"Choisissez une case, répondez à sa catégorie, prenez-la. Alignez 3 (ou 4) cases pour gagner. Vol possible !"},
+ quiz:{n:'Quiz Show',fr:'Le grand tableau de points',col:'#E5DAFF',d:'Le tableau façon jeu télé : une catégorie, une valeur de 100 à 500. Bonne réponse = les points. Vol possible.'},
+ four:{n:'Four in a Row',fr:'Puissance 4',col:'#D6E3FF',d:'Répondez juste pour lâcher votre jeton dans la colonne choisie. Le premier à aligner 4 jetons gagne.'},
+ memory:{n:'Match It!',fr:'Memory questions-réponses',col:'#FFDDC9',d:'Retournez deux cartes : une question et sa réponse. Paire trouvée = 1 point et on rejoue.'},
+ race:{n:'Race Day',fr:'Course en couloirs',col:'#FFECB3',d:'Une piste par équipe. Bonne réponse = on avance (dé, 1 ou 2 cases). Premier à la ligne d’arrivée !'},
+ wheel:{n:'Spin & Win',fr:'La roue des points',col:'#FFD6E5',d:'Tournez la roue : catégorie et points, bonus ou PASS. Premier à atteindre le score cible.'}
+};
+var QMODES=[['land','Question à chaque arrivée','Après le déplacement, l’équipe répond. Mauvaise réponse : retour à la case de début de tour.'],['before','Répondre pour lancer','L’équipe répond d’abord. Bonne réponse : elle lance le dé. Sinon, elle passe son tour.'],['special','Questions sur les cases spéciales','Échelle, oie, pont : bonne réponse pour en profiter. Serpent ou piège : bonne réponse pour l’éviter.'],['none','Sans questions','Jeu classique, uniquement le dé.']];
+
+function $(id){return document.getElementById(id);}
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function uid(){return 'd'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36);}
+function f2(n){return Math.round(n*1000)/1000;}
+
+var I18N={"en":{"lang":"English","teams":["Foxes","Pandas","Owls","Tigers","Koalas","Penguins"],"yourTurn":"Your turn","rollDice":"Roll the dice!","answerFirst":"Answer first, then roll!","answerMove":"Answer to move forward!","spinWheel":"Spin the wheel!","pickGlow":"Pick a glowing square.","pickGrid":"Pick a square on the grid.","pickQuiz":"Pick a category and a value.","pickCol":"Pick a column.","turnCards":"Turn over two cards.","answerQ":"Answer the question!","moving":"Moving…","gameOver":"Game over!","btnRoll":"Roll!","btnQ":"Question!","btnSpin":"Spin!","playAgain":"Play again","winnerT":"{t} — winner!","wellDone":"Well done, everybody!","congrats":"Congratulations! Great work, everyone.","tie":"It’s a tie!","tieTxt":"Nobody wins this time. Well played, everyone!","showAnswer":"Show answer","correct":"Correct","wrong":"Wrong","correctX":"Correct!","wrongX":"Wrong!","timeUp":"Time’s up!","cont":"Continue","answer":"Answer","question":"Question","noQ":"No question in this category: the teacher asks one!","TRUE":"True","FALSE":"False","teacherDecides":"Teacher decides","start":"Start","square":"Square","wedges":"Wedges","points":"Points","pairs":"Pairs","discs":"Discs","squares":"Squares","missT_1":"miss 1 turn","missT":"miss {n} turns","startL":"START","finishL":"FINISH","goL":"GO","rollAgainLeg":"Roll again","freeL":"FREE","passL":"PASS","pt":"pt","pts":"pts","freeLeg":"free points","passLeg":"next team","gameOn":"Game on! First turn: {t}.","dice":"{t}: {n} on the dice.","backTo":"{t}: wrong answer → back to {s}.","sqN":"square {n}","noBonus":"{t}: no bonus this time.","trapAvoided":"{t}: trap avoided!","ladder":"{t}: ladder! Up to square {n}.","bridge":"{t}: bridge! Jump to square {n}.","snake":"{t}: snake! Down to {s}.","maze":"{t}: lost in the maze! Back to {s}.","danger":"{t}: danger! Back to {s}.","gooseL":"{t}: goose! Move {n} more.","inn":"{t}: the inn — {m}.","well":"{t}: the well — {m}.","missTurn":"{t}: miss this turn.","noRoll":"{t}: wrong answer, no roll this time.","rollAgain":"{t}: roll again!","wedgeWon":"{t}: {c} wedge won!","correctLog":"{t}: correct!","wrongLog":"{t}: wrong answer.","stealIt":"{t}: steal it!","nobody":"Nobody takes the square.","taken":"{t}: square taken!","referee":"Referee: {t} plays.","fwd_1":"{t}: 1 square forward!","fwd":"{t}: {n} squares forward!","noMove":"{t}: wrong answer, no move.","passLog":"{t}: PASS!","freeLog":"{t}: +{n} free points!","plusPts_1":"{t}: +1 point!","plusPts":"{t}: +{n} points!","plusVal":"{t}: +{n}!","nobodyWins":"Nobody wins the {n}.","disc":"{t}: disc in column {n}.","nobodyCol":"Nobody plays in this column.","pair":"{t}: pair found! Play again.","noPair":"{t}: no pair.","pairToast":"Pair! Read it aloud.","ladderQ":"Ladder! Answer correctly to climb.","snakeQ":"Snake! Answer correctly to escape.","gooseQ":"Goose! Answer correctly to fly again.","bridgeQ":"Bridge! Answer correctly to cross.","innQ":"The inn! Answer correctly to keep going.","wellQ":"The well! Answer correctly to climb out.","mazeQ":"The maze! Answer correctly to find the way.","restartQ":"Danger! Answer correctly or go back to Start!","wedgeQ":"Wedge question! Win the {c} wedge.","hqHave":"HQ square — you already have this wedge.","stealSq":"Steal it! Answer to take the square.","stealPts":"Steal the {n} points!","forPts_1":"For 1 point!","forPts":"For {n} points!","catFor":"{c} for {n}!","dropQ":"Answer to drop your disc in column {n}.","stealMove":"Steal the move!","toStart":"Start"},"es":{"lang":"Español","teams":["Zorros","Pandas","Búhos","Tigres","Koalas","Pingüinos"],"yourTurn":"Tu turno","rollDice":"¡Tira el dado!","answerFirst":"¡Responde primero y luego tira!","answerMove":"¡Responde para avanzar!","spinWheel":"¡Gira la ruleta!","pickGlow":"Elige una casilla brillante.","pickGrid":"Elige una casilla.","pickQuiz":"Elige una categoría y un valor.","pickCol":"Elige una columna.","turnCards":"Da la vuelta a dos cartas.","answerQ":"¡Responde a la pregunta!","moving":"Avanzando…","gameOver":"¡Fin del juego!","btnRoll":"¡Tira!","btnQ":"¡Pregunta!","btnSpin":"¡Gira!","playAgain":"Jugar otra vez","winnerT":"¡Victoria para {t}!","wellDone":"¡Muy bien, todos!","congrats":"¡Enhorabuena! Buen trabajo, todos.","tie":"¡Empate!","tieTxt":"Nadie gana esta vez. ¡Bien jugado, todos!","showAnswer":"Ver la respuesta","correct":"Correcto","wrong":"Incorrecto","correctX":"¡Correcto!","wrongX":"¡Incorrecto!","timeUp":"¡Se acabó el tiempo!","cont":"Seguir","answer":"Respuesta","question":"Pregunta","noQ":"No hay pregunta en esta categoría: ¡el profesor hace una!","TRUE":"Verdadero","FALSE":"Falso","teacherDecides":"El profesor decide","start":"Salida","square":"Casilla","wedges":"Quesitos","points":"Puntos","pairs":"Parejas","discs":"Fichas","squares":"Casillas","missT_1":"pierde 1 turno","missT":"pierde {n} turnos","startL":"SALIDA","finishL":"META","goL":"YA","rollAgainLeg":"Vuelve a tirar","freeL":"GRATIS","passL":"PASA","pt":"pt","pts":"pts","freeLeg":"puntos gratis","passLeg":"turno siguiente","gameOn":"¡Empieza el juego! Primer turno: {t}.","dice":"{t}: {n} en el dado.","backTo":"{t}: respuesta incorrecta → vuelve a {s}.","sqN":"la casilla {n}","noBonus":"{t}: esta vez no hay premio.","trapAvoided":"{t}: ¡trampa evitada!","ladder":"{t}: ¡escalera! Sube a la casilla {n}.","bridge":"{t}: ¡puente! Salta a la casilla {n}.","snake":"{t}: ¡serpiente! Baja a {s}.","maze":"{t}: ¡perdido en el laberinto! Vuelve a {s}.","danger":"{t}: ¡peligro! Vuelve a {s}.","gooseL":"{t}: ¡oca! Avanza {n} más.","inn":"{t}: la posada — {m}.","well":"{t}: el pozo — {m}.","missTurn":"{t}: pierde este turno.","noRoll":"{t}: respuesta incorrecta, no tira esta vez.","rollAgain":"{t}: ¡vuelve a tirar!","wedgeWon":"{t}: ¡quesito de {c} ganado!","correctLog":"{t}: ¡correcto!","wrongLog":"{t}: respuesta incorrecta.","stealIt":"{t}: ¡a robar!","nobody":"Nadie se queda la casilla.","taken":"{t}: ¡casilla conquistada!","referee":"Árbitro: juega {t}.","fwd_1":"{t}: ¡1 casilla adelante!","fwd":"{t}: ¡{n} casillas adelante!","noMove":"{t}: respuesta incorrecta, no avanza.","passLog":"{t}: ¡PASA!","freeLog":"{t}: ¡+{n} puntos gratis!","plusPts_1":"{t}: ¡+1 punto!","plusPts":"{t}: ¡+{n} puntos!","plusVal":"{t}: ¡+{n}!","nobodyWins":"Nadie gana los {n}.","disc":"{t}: ficha en la columna {n}.","nobodyCol":"Nadie juega en esta columna.","pair":"{t}: ¡pareja encontrada! Juega otra vez.","noPair":"{t}: no es pareja.","pairToast":"¡Pareja! Léela en voz alta.","ladderQ":"¡Escalera! Responde bien para subir.","snakeQ":"¡Serpiente! Responde bien para escapar.","gooseQ":"¡Oca! Responde bien para volar otra vez.","bridgeQ":"¡Puente! Responde bien para cruzar.","innQ":"¡La posada! Responde bien para seguir.","wellQ":"¡El pozo! Responde bien para salir.","mazeQ":"¡El laberinto! Responde bien para encontrar el camino.","restartQ":"¡Peligro! Responde bien o vuelves a la salida.","wedgeQ":"¡Pregunta de quesito! Gana el quesito de {c}.","hqHave":"Casilla de quesito: ya tienes este quesito.","stealSq":"¡Roba! Responde para quedarte la casilla.","stealPts":"¡Roba los {n} puntos!","forPts_1":"¡Por 1 punto!","forPts":"¡Por {n} puntos!","catFor":"¡{c} por {n}!","dropQ":"Responde para dejar caer tu ficha en la columna {n}.","stealMove":"¡Roba la jugada!","toStart":"la salida"},"de":{"lang":"Deutsch","teams":["Füchse","Pandas","Eulen","Tiger","Koalas","Pinguine"],"yourTurn":"Du bist dran","rollDice":"Würfle!","answerFirst":"Erst antworten, dann würfeln!","answerMove":"Antworte, um weiterzuziehen!","spinWheel":"Dreh das Glücksrad!","pickGlow":"Wähle ein leuchtendes Feld.","pickGrid":"Wähle ein Feld.","pickQuiz":"Wähle eine Kategorie und einen Wert.","pickCol":"Wähle eine Spalte.","turnCards":"Dreh zwei Karten um.","answerQ":"Beantworte die Frage!","moving":"Unterwegs…","gameOver":"Spielende!","btnRoll":"Würfeln!","btnQ":"Frage!","btnSpin":"Drehen!","playAgain":"Noch einmal","winnerT":"Sieg für {t}!","wellDone":"Gut gemacht, alle zusammen!","congrats":"Herzlichen Glückwunsch! Super gemacht, alle.","tie":"Unentschieden!","tieTxt":"Diesmal gewinnt niemand. Gut gespielt, alle!","showAnswer":"Antwort zeigen","correct":"Richtig","wrong":"Falsch","correctX":"Richtig!","wrongX":"Falsch!","timeUp":"Die Zeit ist um!","cont":"Weiter","answer":"Antwort","question":"Frage","noQ":"Keine Frage in dieser Kategorie: Die Lehrkraft stellt eine!","TRUE":"Richtig","FALSE":"Falsch","teacherDecides":"Die Lehrkraft entscheidet","start":"Start","square":"Feld","wedges":"Tortenstücke","points":"Punkte","pairs":"Paare","discs":"Steine","squares":"Felder","missT_1":"1 Runde aussetzen","missT":"{n} Runden aussetzen","startL":"START","finishL":"ZIEL","goL":"LOS","rollAgainLeg":"Noch mal würfeln","freeL":"GRATIS","passL":"AUS","pt":"Pkt.","pts":"Pkt.","freeLeg":"Gratispunkte","passLeg":"nächstes Team","gameOn":"Los geht's! Erster Zug: {t}.","dice":"{t}: eine {n} gewürfelt.","backTo":"{t}: falsche Antwort → zurück auf {s}.","sqN":"Feld {n}","noBonus":"{t}: diesmal kein Bonus.","trapAvoided":"{t}: Falle vermieden!","ladder":"{t}: Leiter! Hoch auf Feld {n}.","bridge":"{t}: Brücke! Sprung auf Feld {n}.","snake":"{t}: Schlange! Runter auf {s}.","maze":"{t}: im Labyrinth verlaufen! Zurück auf {s}.","danger":"{t}: Gefahr! Zurück auf {s}.","gooseL":"{t}: Gans! Noch {n} Felder weiter.","inn":"{t}: das Gasthaus — {m}.","well":"{t}: der Brunnen — {m}.","missTurn":"{t}: setzt diese Runde aus.","noRoll":"{t}: falsche Antwort, diesmal kein Würfeln.","rollAgain":"{t}: noch mal würfeln!","wedgeWon":"{t}: Tortenstück {c} gewonnen!","correctLog":"{t}: richtig!","wrongLog":"{t}: falsche Antwort.","stealIt":"{t}: jetzt klauen!","nobody":"Niemand bekommt das Feld.","taken":"{t}: Feld erobert!","referee":"Schiedsrichter: {t} ist dran.","fwd_1":"{t}: 1 Feld vor!","fwd":"{t}: {n} Felder vor!","noMove":"{t}: falsche Antwort, kein Zug.","passLog":"{t}: AUSSETZEN!","freeLog":"{t}: +{n} Gratispunkte!","plusPts_1":"{t}: +1 Punkt!","plusPts":"{t}: +{n} Punkte!","plusVal":"{t}: +{n}!","nobodyWins":"Niemand gewinnt die {n}.","disc":"{t}: Stein in Spalte {n}.","nobodyCol":"Niemand spielt in dieser Spalte.","pair":"{t}: Paar gefunden! Noch mal.","noPair":"{t}: kein Paar.","pairToast":"Ein Paar! Lies es laut vor.","ladderQ":"Leiter! Antworte richtig, um hochzuklettern.","snakeQ":"Schlange! Antworte richtig, um zu entkommen.","gooseQ":"Gans! Antworte richtig, um weiterzufliegen.","bridgeQ":"Brücke! Antworte richtig, um sie zu überqueren.","innQ":"Das Gasthaus! Antworte richtig, um weiterzugehen.","wellQ":"Der Brunnen! Antworte richtig, um herauszukommen.","mazeQ":"Das Labyrinth! Antworte richtig, um den Weg zu finden.","restartQ":"Gefahr! Antworte richtig oder zurück zum Start!","wedgeQ":"Tortenstück-Frage! Gewinn das Tortenstück {c}.","hqHave":"Tortenstück-Feld — dieses Stück hast du schon.","stealSq":"Klau es! Antworte, um das Feld zu bekommen.","stealPts":"Klau die {n} Punkte!","forPts_1":"Für 1 Punkt!","forPts":"Für {n} Punkte!","catFor":"{c} für {n}!","dropQ":"Antworte, um deinen Stein in Spalte {n} zu werfen.","stealMove":"Klau den Zug!","toStart":"Start"},"it":{"lang":"Italiano","teams":["Volpi","Panda","Gufi","Tigri","Koala","Pinguini"],"yourTurn":"Tocca a te","rollDice":"Tira il dado!","answerFirst":"Prima rispondi, poi tira!","answerMove":"Rispondi per avanzare!","spinWheel":"Gira la ruota!","pickGlow":"Scegli una casella luminosa.","pickGrid":"Scegli una casella.","pickQuiz":"Scegli una categoria e un valore.","pickCol":"Scegli una colonna.","turnCards":"Gira due carte.","answerQ":"Rispondi alla domanda!","moving":"In movimento…","gameOver":"Fine del gioco!","btnRoll":"Tira!","btnQ":"Domanda!","btnSpin":"Gira!","playAgain":"Gioca ancora","winnerT":"Vittoria per {t}!","wellDone":"Bravi tutti!","congrats":"Complimenti! Ottimo lavoro, tutti.","tie":"Pareggio!","tieTxt":"Questa volta non vince nessuno. Ben giocato, tutti!","showAnswer":"Mostra la risposta","correct":"Giusto","wrong":"Sbagliato","correctX":"Giusto!","wrongX":"Sbagliato!","timeUp":"Tempo scaduto!","cont":"Continua","answer":"Risposta","question":"Domanda","noQ":"Nessuna domanda in questa categoria: l'insegnante ne fa una!","TRUE":"Vero","FALSE":"Falso","teacherDecides":"L'insegnante decide","start":"Via","square":"Casella","wedges":"Spicchi","points":"Punti","pairs":"Coppie","discs":"Gettoni","squares":"Caselle","missT_1":"salta 1 turno","missT":"salta {n} turni","startL":"VIA","finishL":"ARRIVO","goL":"VIA","rollAgainLeg":"Tira ancora","freeL":"GRATIS","passL":"PASSA","pt":"pt","pts":"pt","freeLeg":"punti gratis","passLeg":"turno successivo","gameOn":"Si gioca! Primo turno: {t}.","dice":"{t}: {n} sul dado.","backTo":"{t}: risposta sbagliata → torna {s}.","sqN":"alla casella {n}","noBonus":"{t}: niente bonus questa volta.","trapAvoided":"{t}: trappola evitata!","ladder":"{t}: scala! Sale alla casella {n}.","bridge":"{t}: ponte! Salta alla casella {n}.","snake":"{t}: serpente! Scende {s}.","maze":"{t}: perso nel labirinto! Torna {s}.","danger":"{t}: pericolo! Torna {s}.","gooseL":"{t}: oca! Avanza ancora di {n}.","inn":"{t}: la locanda — {m}.","well":"{t}: il pozzo — {m}.","missTurn":"{t}: salta questo turno.","noRoll":"{t}: risposta sbagliata, niente dado questa volta.","rollAgain":"{t}: tira ancora!","wedgeWon":"{t}: spicchio {c} vinto!","correctLog":"{t}: giusto!","wrongLog":"{t}: risposta sbagliata.","stealIt":"{t}: ruba la casella!","nobody":"Nessuno prende la casella.","taken":"{t}: casella conquistata!","referee":"Arbitro: tocca a {t}.","fwd_1":"{t}: avanti di 1 casella!","fwd":"{t}: avanti di {n} caselle!","noMove":"{t}: risposta sbagliata, resta fermo.","passLog":"{t}: PASSA!","freeLog":"{t}: +{n} punti gratis!","plusPts_1":"{t}: +1 punto!","plusPts":"{t}: +{n} punti!","plusVal":"{t}: +{n}!","nobodyWins":"Nessuno vince i {n}.","disc":"{t}: gettone nella colonna {n}.","nobodyCol":"Nessuno gioca in questa colonna.","pair":"{t}: coppia trovata! Gioca ancora.","noPair":"{t}: niente coppia.","pairToast":"Coppia! Leggila ad alta voce.","ladderQ":"Scala! Rispondi bene per salire.","snakeQ":"Serpente! Rispondi bene per scappare.","gooseQ":"Oca! Rispondi bene per volare ancora.","bridgeQ":"Ponte! Rispondi bene per attraversare.","innQ":"La locanda! Rispondi bene per proseguire.","wellQ":"Il pozzo! Rispondi bene per uscire.","mazeQ":"Il labirinto! Rispondi bene per trovare la strada.","restartQ":"Pericolo! Rispondi bene o torni al via!","wedgeQ":"Domanda spicchio! Vinci lo spicchio {c}.","hqHave":"Casella spicchio: hai già questo spicchio.","stealSq":"Ruba! Rispondi per prendere la casella.","stealPts":"Ruba i {n} punti!","forPts_1":"Per 1 punto!","forPts":"Per {n} punti!","catFor":"{c} per {n}!","dropQ":"Rispondi per far cadere il tuo gettone nella colonna {n}.","stealMove":"Ruba la mossa!","toStart":"al via"},"ca":{"lang":"Català","teams":["Guineus","Pandes","Mussols","Tigres","Coales","Pingüins"],"yourTurn":"Et toca","rollDice":"Tira el dau!","answerFirst":"Primer respon i després tira!","answerMove":"Respon per avançar!","spinWheel":"Fes girar la roda!","pickGlow":"Tria una casella brillant.","pickGrid":"Tria una casella.","pickQuiz":"Tria una categoria i un valor.","pickCol":"Tria una columna.","turnCards":"Gira dues cartes.","answerQ":"Respon la pregunta!","moving":"Avançant…","gameOver":"Fi del joc!","btnRoll":"Tira!","btnQ":"Pregunta!","btnSpin":"Gira!","playAgain":"Tornar a jugar","winnerT":"Victòria per a {t}!","wellDone":"Molt bé, tothom!","congrats":"Enhorabona! Bona feina, tothom.","tie":"Empat!","tieTxt":"Aquesta vegada no guanya ningú. Ben jugat, tothom!","showAnswer":"Mostra la resposta","correct":"Correcte","wrong":"Incorrecte","correctX":"Correcte!","wrongX":"Incorrecte!","timeUp":"S'ha acabat el temps!","cont":"Continua","answer":"Resposta","question":"Pregunta","noQ":"No hi ha cap pregunta en aquesta categoria: el professor en fa una!","TRUE":"Vertader","FALSE":"Fals","teacherDecides":"El professor decideix","start":"Sortida","square":"Casella","wedges":"Formatgets","points":"Punts","pairs":"Parelles","discs":"Fitxes","squares":"Caselles","missT_1":"perd 1 torn","missT":"perd {n} torns","startL":"SORTIDA","finishL":"ARRIBADA","goL":"JA","rollAgainLeg":"Torna a tirar","freeL":"GRATIS","passL":"PASSA","pt":"pt","pts":"pts","freeLeg":"punts gratis","passLeg":"torn següent","gameOn":"Comença el joc! Primer torn: {t}.","dice":"{t}: un {n} al dau.","backTo":"{t}: resposta incorrecta → torna a {s}.","sqN":"la casella {n}","noBonus":"{t}: aquesta vegada no hi ha premi.","trapAvoided":"{t}: trampa evitada!","ladder":"{t}: escala! Puja a la casella {n}.","bridge":"{t}: pont! Salta a la casella {n}.","snake":"{t}: serp! Baixa a {s}.","maze":"{t}: perdut al laberint! Torna a {s}.","danger":"{t}: perill! Torna a {s}.","gooseL":"{t}: oca! Avança {n} més.","inn":"{t}: l'hostal — {m}.","well":"{t}: el pou — {m}.","missTurn":"{t}: perd aquest torn.","noRoll":"{t}: resposta incorrecta, aquesta vegada no tira.","rollAgain":"{t}: torna a tirar!","wedgeWon":"{t}: formatget de {c} guanyat!","correctLog":"{t}: correcte!","wrongLog":"{t}: resposta incorrecta.","stealIt":"{t}: a robar!","nobody":"Ningú no es queda la casella.","taken":"{t}: casella conquerida!","referee":"Àrbitre: juga {t}.","fwd_1":"{t}: 1 casella endavant!","fwd":"{t}: {n} caselles endavant!","noMove":"{t}: resposta incorrecta, no avança.","passLog":"{t}: PASSA!","freeLog":"{t}: +{n} punts gratis!","plusPts_1":"{t}: +1 punt!","plusPts":"{t}: +{n} punts!","plusVal":"{t}: +{n}!","nobodyWins":"Ningú no guanya els {n}.","disc":"{t}: fitxa a la columna {n}.","nobodyCol":"Ningú no juga en aquesta columna.","pair":"{t}: parella trobada! Torna a jugar.","noPair":"{t}: no és parella.","pairToast":"Parella! Llegeix-la en veu alta.","ladderQ":"Escala! Respon bé per pujar.","snakeQ":"Serp! Respon bé per escapar.","gooseQ":"Oca! Respon bé per tornar a volar.","bridgeQ":"Pont! Respon bé per travessar.","innQ":"L'hostal! Respon bé per continuar.","wellQ":"El pou! Respon bé per sortir-ne.","mazeQ":"El laberint! Respon bé per trobar el camí.","restartQ":"Perill! Respon bé o tornes a la sortida!","wedgeQ":"Pregunta de formatget! Guanya el formatget de {c}.","hqHave":"Casella de formatget: ja tens aquest formatget.","stealSq":"Roba! Respon per quedar-te la casella.","stealPts":"Roba els {n} punts!","forPts_1":"Per 1 punt!","forPts":"Per {n} punts!","catFor":"{c} per {n}!","dropQ":"Respon per deixar caure la teva fitxa a la columna {n}.","stealMove":"Roba la jugada!","toStart":"la sortida"}};
+var LANGS=['en','es','de','it','ca'];
+function L(){return (G&&G.lang&&I18N[G.lang])?G.lang:'en';}
+function T(k,v){var d=I18N[L()],s=d[k];if(s==null)s=I18N.en[k];if(s==null)return k;if(v)for(var x in v)s=s.split('{'+x+'}').join(v[x]);return s;}
+function TP(k,n,v){v=v||{};v.n=n;return T(n===1&&I18N.en[k+'_1']!=null?k+'_1':k,v);}
+function where(p){return p?T('sqN',{n:p}):T('toStart');}
+function relabel(o,nl){var a=(I18N[o]||I18N.en).teams,b=I18N[nl].teams;for(var i=0;i<6;i++){if(!setup.names[i]||setup.names[i]===a[i]||I18N.en.teams[i]===setup.names[i])setup.names[i]=b[i];}}
+var DEFAULT_DECKS=JSON.parse($('b2y-decks').textContent);
+var decks=load(KEYS.decks,null);if(!decks||!decks.length)decks=clone(DEFAULT_DECKS);
+var prefs=load(KEYS.prefs,{sound:true,setup:{}});if(!prefs.setup)prefs.setup={};if(!prefs.delDef)prefs.delDef=[];
+(function(){for(var i=0;i<DEFAULT_DECKS.length;i++){var d=DEFAULT_DECKS[i];if(!deckById(d.id)&&prefs.delDef.indexOf(d.id)<0)decks.push(clone(d));}for(var j=0;j<decks.length;j++)if(!decks[j].lang)decks[j].lang='en';})();
+var deckLang='all';
+var G=load(KEYS.game,null);
+if(G&&(G.phase==='question'||G.phase==='moving'))G.phase=({tictac:1,quiz:1,four:1,memory:1})[G.type]?'pick':'roll';if(G&&G.type==='memory')G.flip=[];
+var view='home',setup=null,editId=null,editFilter=-1,editSearch='',busy=false,Q=null,qTimer=null,confirmFn=null,toastT=null;
+function saveDecks(){save(KEYS.decks,decks);}
+function saveGame(){save(KEYS.game,G);}
+function savePrefs(){save(KEYS.prefs,prefs);}
+function deckById(id){for(var i=0;i<decks.length;i++)if(decks[i].id===id)return decks[i];return null;}
+function cur(){return G.teams[G.turn];}
+function log(m){G.log.unshift(m);if(G.log.length>40)G.log.pop();}
+function toast(m){var t=$('toast');t.textContent=m;t.className='toast show';clearTimeout(toastT);toastT=setTimeout(function(){t.className='toast';},1800);}
+
+/* ---------- sound ---------- */
+var AC=null;
+function tone(fr,start,dur,type,vol){var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(fr,AC.currentTime+start);g.gain.setValueAtTime(vol||0.15,AC.currentTime+start);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+start+dur);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+start);o.stop(AC.currentTime+start+dur+0.02);}
+function unlockAudio(){if(AC||!prefs.sound)return;try{var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}catch(e){}}
+function sfx(n){if(!prefs.sound)return;unlockAudio();if(!AC)return;try{if(AC.state==='suspended')AC.resume();
+ if(n==='roll'){for(var i=0;i<6;i++)tone(300+Math.random()*300,i*0.07,0.05,'square',0.05);}
+ else if(n==='step')tone(660,0,0.07,'triangle',0.12);
+ else if(n==='ok'){tone(660,0,0.12,'triangle');tone(990,0.1,0.22,'triangle');}
+ else if(n==='bad'){tone(220,0,0.18,'sawtooth',0.08);tone(160,0.15,0.3,'sawtooth',0.08);}
+ else if(n==='up'){for(var u=0;u<5;u++)tone(440+u*110,u*0.07,0.1,'triangle',0.1);}
+ else if(n==='down'){for(var d=0;d<5;d++)tone(700-d*100,d*0.08,0.12,'sine',0.12);}
+ else if(n==='tick')tone(1200,0,0.04,'square',0.04);
+ else if(n==='win'){var m=[523,659,784,1047,784,1047];for(var w=0;w<m.length;w++)tone(m[w],w*0.12,0.2,'triangle',0.14);}
+}catch(e){}}
+
+/* ---------- drawings ---------- */
+function token(color,size,v){size=size||40;v=(v||0)%6;return '<img class="tok" src="img/pawn-'+v+'.webp" width="'+size+'" height="'+size+'" alt="" draggable="false">';}
+var ICONS={
+ goose:'<path d="M5 15c0 3.5 3.5 5.5 8 5.5s8-2.5 8-6c0-2-2-3-4-3h-5V7.5a3 3 0 1 0-6 0V9" fill="#fff"/><path d="M6 8.5 2.5 9.5 6 10.5" fill="#FF7A2F"/><circle cx="8" cy="6.8" r=".9" fill="'+INK+'" stroke="none"/>',
+ bridge:'<path d="M2 17h20M4 17c2-7 14-7 16 0M8 13.5V17M12 12v5M16 13.5V17"/>',
+ inn:'<path d="M3 11 12 4l9 7v9H3z" fill="#fff"/><path d="M9 20v-5h6v5"/>',
+ well:'<ellipse cx="12" cy="9" rx="8" ry="3" fill="#5BC0EB"/><path d="M4 9v8c0 2 4 3 8 3s8-1 8-3V9"/>',
+ maze:'<path d="M4 4h16v16H4zM8 8h8v8h-4v-4"/>',
+ restart:'<path d="M4.5 12a7.5 7.5 0 1 0 2.5-5.6"/><path d="M3.5 3v5h5"/>',
+ die:'<rect x="4" y="4" width="16" height="16" rx="4" fill="#fff"/><circle cx="9" cy="9" r="1.3" fill="'+INK+'"/><circle cx="15" cy="15" r="1.3" fill="'+INK+'"/><circle cx="12" cy="12" r="1.3" fill="'+INK+'"/>',
+ trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="#FFB800"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/>'
+};
+function icon(n,sz){return '<svg viewBox="0 0 24 24" '+(sz?'width="'+sz+'" height="'+sz+'"':'')+' fill="none" stroke="'+INK+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>';}
+function sector(cx,cy,r,a0,a1){if(a1-a0>=Math.PI*2-0.001)return 'M'+(cx-r)+' '+cy+'a'+r+' '+r+' 0 1 0 '+(2*r)+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0Z';
+ var x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+ return 'M'+cx+' '+cy+'L'+f2(x0)+' '+f2(y0)+'A'+r+' '+r+' 0 '+(a1-a0>Math.PI?1:0)+' 1 '+f2(x1)+' '+f2(y1)+'Z';}
+function pie(cats,owned,size){var n=cats.length,h='<svg width="'+size+'" height="'+size+'" viewBox="0 0 40 40" aria-hidden="true">';
+ for(var i=0;i<n;i++){var a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;h+='<path d="'+sector(20,20,17,a0,a1)+'" fill="'+(owned.indexOf(i)>=0?cats[i].col:'#E6E0F0')+'" stroke="'+INK+'" stroke-width="2"/>';}
+ return h+'</svg>';}
+
+/* ---------- home art ---------- */
+
+
+
+
+
+
+/* ---------- views ---------- */
+function render(){var a=$('app');$('sndBtn').textContent='Son : '+(prefs.sound?'oui':'non');
+ if(view==='play'&&!G)view='home';
+ if(view==='home')a.innerHTML=homeHTML();
+ else if(view==='setup')a.innerHTML=setupHTML();
+ else if(view==='decks')a.innerHTML=decksHTML();
+ else if(view==='edit')a.innerHTML=editHTML();
+ else if(view==='play'){a.innerHTML='<div class="play"><div class="boardwrap" id="bw"></div><aside class="side" id="side"></aside></div>';renderBoard();renderSide();}
+ a.className=view==='play'?'wrap play-mode':'wrap';}
+
+function homeHTML(){var h='<section class="hero"><img class="hlogo" src="img/logo.webp" alt="BOARD POP!" width="440" height="253"><div class="htxt"><h1>Choisissez un jeu. Formez vos équipes. À vous de jouer !</h1><p>Neuf jeux de plateau modulables pour toutes les langues du collège : anglais, espagnol, allemand, italien, catalan. Équipes, règles, minuteur et vos propres questions. Projetez, lancez le dé : c’est vous l’arbitre.</p></div></section>';
+ if(G&&G.phase!=='over')h+='<div class="resume card"><span>'+token(PAL[G.turn%6],44,G.turn)+'</span><div style="flex:1"><b>Partie en cours : '+esc(GAMES[G.type].n)+'</b><div>'+G.teams.length+' équipes · '+esc(G.deck.name)+'</div></div><button class="btn pink" data-act="resume">Reprendre</button></div>';
+ h+='<div class="games">';for(var k in GAMES){var g=GAMES[k];h+='<button class="game card" style="--gc:'+g.col+'" data-act="pick" data-v="'+k+'"><div class="art">'+(COVERS[k]?'<img src="img/cover-'+k+'.webp" alt="" loading="lazy">':fakeArt(k))+'</div><div class="txt"><h2>'+g.n+'</h2><span class="fr">'+g.fr+'</span><p>'+g.d+'</p></div></button>';}
+ h+='</div><div class="how"><div class="card"><h3>1. Les équipes</h3><p>De 2 à 6 équipes, chacune avec son pion. Renommez-les à votre guise.</p></div><div class="card"><h3>2. Les questions</h3><p>Créez vos decks : QCM, vrai/faux, questions ouvertes, défis oraux. Collez une liste, importez, partagez.</p></div><div class="card"><h3>3. Vous arbitrez</h3><p>Questions ouvertes : vous validez. Le mode arbitre corrige un pion, une part ou le tour.</p></div></div>';
+ return h;}
+
+function defaultOpts(g){if(g==='snakes')return {size:50,qmode:'land',exact:true};if(g==='goose')return {size:42,qmode:'special',exact:true};if(g==='trivia')return {need:6,extra:true};if(g==='quiz')return {rows:5,steal:true};if(g==='four')return {steal:true};if(g==='memory')return {pairs:8};if(g==='race')return {len:15,move:'dice'};if(g==='wheel')return {target:15};return {grid:3,steal:true};}
+function initSetup(g){var p=prefs.setup[g];setup=p?clone(p):{game:g,n:4,names:TEAM_DEF.slice(),deckId:decks[0].id,timer:30,opts:defaultOpts(g)};setup.game=g;if(!deckById(setup.deckId))setup.deckId=decks[0].id;if(!setup.lang)setup.lang=deckById(setup.deckId).lang||'en';}
+function seg(k,val,list){var h='<div class="seg">';for(var i=0;i<list.length;i++){var v=list[i][0];h+='<button class="'+(String(v)===String(val)?'on':'')+'" data-act="set" data-k="'+k+'" data-v="'+v+'">'+list[i][1]+'</button>';}return h+'</div>';}
+function setupHTML(){var s=setup,g=GAMES[s.game],o=s.opts,i,h='';
+ h+='<div class="titlebar"><button class="btn sm" data-act="go" data-v="home">← Jeux</button><h1>'+g.n+'</h1><span class="chip" style="--cc:'+g.col+'">'+g.fr+'</span></div>';
+ h+='<div class="setup"><div class="panel card"><h3>Équipes</h3><div class="field">'+seg('n',s.n,[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']])+'</div><div class="teams">';
+ for(i=0;i<s.n;i++)h+='<div class="trow">'+token(PAL[i],44,i)+'<input type="text" maxlength="20" data-f="tname" data-i="'+i+'" value="'+esc(s.names[i]||TEAM_DEF[i])+'" aria-label="Nom équipe '+(i+1)+'"></div>';
+ h+='</div></div><div class="panel card"><h3>Questions & règles</h3><div class="field"><label for="dsel">Deck de questions</label><select id="dsel" data-fs="deck">';
+ for(var li=0;li<LANGS.length;li++){var og='';for(i=0;i<decks.length;i++)if((decks[i].lang||'en')===LANGS[li])og+='<option value="'+decks[i].id+'"'+(decks[i].id===s.deckId?' selected':'')+'>'+esc(decks[i].name)+' ('+decks[i].qs.length+')</option>';if(og)h+='<optgroup label="'+I18N[LANGS[li]].lang+'">'+og+'</optgroup>';}
+ var D=deckById(s.deckId);h+='</select><p class="help">'+D.cats.map(function(c){return '<span class="chip" style="--cc:'+c.col+'">'+esc(c.n)+'</span>';}).join(' ')+' <button class="linkb" data-act="dEdit" data-id="'+D.id+'">Modifier</button></p></div>';
+ h+='<div class="field"><span class="lab">Langue du jeu (affichage élèves)</span>'+seg('lang',s.lang||'en',LANGS.map(function(l){return [l,I18N[l].lang];}))+'<p class="help">Consignes, boutons, journal et noms d’équipe par défaut s’affichent dans cette langue. Elle suit le deck choisi, mais vous pouvez la changer.</p></div>';
+ h+='<div class="field"><span class="lab">Minuteur par question</span>'+seg('timer',s.timer,[[0,'Off'],[20,'20 s'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s']])+'</div>';
+ if(s.game==='snakes'||s.game==='goose'){
+  h+='<div class="field"><span class="lab">Taille du plateau</span>'+seg('size',o.size,s.game==='snakes'?[[30,'30 cases'],[50,'50 cases'],[100,'100 cases']]:[[30,'30 cases'],[42,'42 cases'],[63,'63 cases']])+'</div>';
+  var qm=null;for(i=0;i<QMODES.length;i++)if(QMODES[i][0]===o.qmode)qm=QMODES[i];
+  h+='<div class="field"><span class="lab">Quand poser les questions ?</span>'+seg('qmode',o.qmode,QMODES.map(function(m){return [m[0],m[1]];}))+'<p class="help">'+(qm?qm[2]:'')+'</p></div>';
+  h+='<div class="field"><span class="lab">Arrivée</span>'+seg('exact',o.exact,[[true,'Pile sur la dernière case (on rebondit)'],[false,'Dépasser suffit']])+'</div>';
+  if(s.game==='snakes')h+='<p class="help">Serpents et échelles sont placés au hasard à chaque nouvelle partie.</p>';}
+ else if(s.game==='trivia'){var n=D.cats.length;var opts=[];for(i=1;i<=n;i++)opts.push([i,i+(i===n?' (toutes)':'')]);
+  h+='<div class="field"><span class="lab">Parts à gagner pour l’emporter</span>'+seg('need',Math.min(o.need,n),opts)+'<p class="help">Une part par catégorie, gagnée sur la case QG de sa couleur. Ce deck a '+n+' catégorie(s).</p></div>';
+  h+='<div class="field"><span class="lab">Bonne réponse</span>'+seg('extra',o.extra,[[true,'On rejoue'],[false,'Tour suivant']])+'</div>';}
+ else if(s.game==='quiz'){h+='<div class="field"><span class="lab">Valeurs</span>'+seg('rows',o.rows,[[3,'100 à 300'],[4,'100 à 400'],[5,'100 à 500']])+'<p class="help">Une colonne par catégorie du deck ('+D.cats.length+').</p></div>';
+  h+='<div class="field"><span class="lab">Mauvaise réponse</span>'+seg('steal',o.steal,[[true,'L’équipe suivante peut voler les points'],[false,'Personne ne gagne']])+'</div>';}
+ else if(s.game==='four'){h+='<div class="field"><span class="lab">Mauvaise réponse</span>'+seg('steal',o.steal,[[true,'L’équipe suivante peut jouer le coup'],[false,'Tour suivant']])+'</div>';}
+ else if(s.game==='memory'){var ne=memEligible(D).length;h+='<div class="field"><span class="lab">Nombre de paires</span>'+seg('pairs',o.pairs,[[6,'6'],[8,'8'],[10,'10'],[12,'12']])+'<p class="help">Ce deck peut fournir '+ne+' paire(s) : questions à réponse courte (hors vrai/faux et « Teacher decides »). Le minuteur ne s’applique pas à ce jeu.</p></div>';}
+ else if(s.game==='race'){h+='<div class="field"><span class="lab">Longueur de la piste</span>'+seg('len',o.len,[[10,'10 cases'],[15,'15 cases'],[20,'20 cases'],[25,'25 cases']])+'</div>';
+  h+='<div class="field"><span class="lab">Bonne réponse</span>'+seg('move',o.move,[['dice','On lance le dé'],['one','+1 case'],['two','+2 cases']])+'</div>';}
+ else if(s.game==='wheel'){h+='<div class="field"><span class="lab">Score à atteindre</span>'+seg('target',o.target,[[10,'10 points'],[15,'15 points'],[20,'20 points'],[30,'30 points']])+'</div>';}
+ else{h+='<div class="field"><span class="lab">Grille</span>'+seg('grid',o.grid,[[3,'3 × 3 (aligner 3)'],[4,'4 × 4 (aligner 4)'],[5,'5 × 5 (aligner 4)']])+'</div>';
+  h+='<div class="field"><span class="lab">Mauvaise réponse</span>'+seg('steal',o.steal,[[true,'L’équipe suivante peut voler'],[false,'Rien ne se passe']])+'</div>';}
+ h+='<div class="startbar"><button class="btn big pink" data-act="start">Let’s play!</button><span class="muted">Astuce : barre d’espace = lancer le dé.</span></div></div></div>';
+ return h;}
+
+/* ---------- game creation ---------- */
+function slDims(L){return L===30?{c:6,r:5}:L===50?{c:10,r:5}:{c:10,r:10};}
+function genSnakes(L){var d=slDims(L),c=d.c,n=L===100?8:L===50?4:3,used={},lad=[],sn=[],tries=0,s,e;used[1]=1;used[L]=1;
+ function row(x){return Math.floor((x-1)/c);}
+ var span=L===100?32:c*2+2,maxdx=Math.ceil(c*0.4);
+ function bad(a,b){return used[a]||used[b]||row(a)===row(b)||Math.abs(sqXY(a,c,d.r).x-sqXY(b,c,d.r).x)>maxdx;}
+ while(lad.length<n&&tries<5000){tries++;s=rnd(2,L-c-1);e=s+rnd(c-1,span);if(e>=L||bad(s,e))continue;used[s]=used[e]=1;lad.push([s,e]);}
+ tries=0;while(sn.length<n&&tries<5000){tries++;s=rnd(c+1,L-1);e=s-rnd(c-1,span);if(e<2||bad(s,e))continue;used[s]=used[e]=1;sn.push([s,e]);}
+ return {L:L,c:c,r:d.r,lad:lad,sn:sn};}
+function genGoose(L){var d=L===30?{c:6,r:5}:L===42?{c:7,r:6}:{c:9,r:7},sp={};
+ function put(n,o){if(n>1&&n<L&&!sp[n])sp[n]=o;}
+ put(Math.round(L*0.095),{k:'bridge',to:Math.round(L*0.19),good:true});
+ put(Math.round(L*0.30),{k:'inn',skip:1,good:false});
+ put(Math.round(L*0.49),{k:'well',skip:2,good:false});
+ put(Math.round(L*0.667),{k:'maze',to:Math.round(L*0.476),good:false});
+ if(L>=42)put(Math.round(L*0.92),{k:'restart',to:0,good:false});
+ for(var n=5;n<L-1;n++)if(n%9===5||n%9===0)put(n,{k:'goose',good:true});
+ return {L:L,c:d.c,r:d.r,sp:sp};}
+function genTrivia(n){var L=n*6,sq=[];for(var i=0;i<L;i++){var m=i%6,b=Math.floor(i/6);if(m===0)sq.push({cat:b,hq:true});else if(m===3)sq.push({again:true,cat:-1});else sq.push({cat:(b+m)%n});}return {L:L,n:n,sq:sq};}
+function genTic(N,nc){var cells=[],cats=[],i;for(i=0;i<N*N;i++)cats.push(i%nc);shuffle(cats);for(i=0;i<N*N;i++)cells.push({cat:cats[i],o:-1});return {N:N,cells:cells};}
+
+function startGame(){var s=setup,src=deckById(s.deckId)||decks[0];if(!src.qs.length){toast('Ce deck ne contient aucune question.');return;}
+ if(s.game==='memory'&&memEligible(src).length<3){toast('Pas assez de questions à réponse courte dans ce deck pour un Memory.');return;}
+ prefs.setup[s.game]=clone(s);savePrefs();
+ var D=clone(src),i;G={type:s.game,lang:s.lang||'en',opts:clone(s.opts),timer:s.timer,deck:D,pool:{},turn:0,phase:'roll',log:[],lastRoll:1,winner:null,teams:[],choices:null};
+ for(i=0;i<s.n;i++)G.teams.push({name:(s.names[i]||TEAM_DEF[i]).trim()||TEAM_DEF[i],color:PAL[i],v:i,pos:0,prev:0,skip:0,wedges:[],cells:0,score:0});
+ if(s.game==='snakes')G.board=genSnakes(G.opts.size);
+ else if(s.game==='goose')G.board=genGoose(G.opts.size);
+ else if(s.game==='trivia'){G.board=genTrivia(D.cats.length);G.opts.need=Math.min(G.opts.need,D.cats.length);for(i=0;i<G.teams.length;i++)G.teams[i].pos=(i%D.cats.length)*6;}
+ else if(s.game==='quiz'){G.board=genQuiz(G.opts.rows,D.cats.length);G.phase='pick';}
+ else if(s.game==='four'){G.board=genFour();G.phase='pick';}
+ else if(s.game==='memory'){G.board=genMemory(D,G.opts.pairs);G.flip=[];G.phase='pick';}
+ else if(s.game==='race'){G.board={L:G.opts.len};}
+ else if(s.game==='wheel'){G.board=genWheel(D.cats.length);}
+ else{G.board=genTic(G.opts.grid,D.cats.length);G.phase='pick';}
+ log(T('gameOn',{t:G.teams[0].name}));saveGame();view='play';render();}
+
+/* ---------- board rendering ---------- */
+function sqXY(n,c,r){var i=Math.max(n,1)-1,row=Math.floor(i/c),col=row%2===0?i%c:c-1-i%c;return {x:col+0.5,y:r-1-row+0.5};}
+function ladderSVG(a,b,c,r){var p=sqXY(a,c,r),q=sqXY(b,c,r),dx=q.x-p.x,dy=q.y-p.y,len=Math.sqrt(dx*dx+dy*dy),nx=-dy/len*0.17,ny=dx/len*0.17;
+ var d='M'+f2(p.x+nx)+' '+f2(p.y+ny)+'L'+f2(q.x+nx)+' '+f2(q.y+ny)+'M'+f2(p.x-nx)+' '+f2(p.y-ny)+'L'+f2(q.x-nx)+' '+f2(q.y-ny),k=Math.max(2,Math.floor(len/0.3));
+ for(var i=1;i<k;i++){var t=i/k,x=p.x+dx*t,y=p.y+dy*t;d+='M'+f2(x+nx)+' '+f2(y+ny)+'L'+f2(x-nx)+' '+f2(y-ny);}
+ return '<path d="'+d+'" stroke="'+INK+'" stroke-width=".14" stroke-linecap="round" fill="none"/><path d="'+d+'" stroke="#FFB800" stroke-width=".07" stroke-linecap="round" fill="none"/>';}
+function snakeSVG(h,t,c,r,col,hn){var p=sqXY(h,c,r),q=sqXY(t,c,r),dx=q.x-p.x,dy=q.y-p.y,len=Math.sqrt(dx*dx+dy*dy),nx=-dy/len,ny=dx/len,seg=Math.max(2,Math.round(len/0.8)),pts=[],i;
+ for(i=0;i<=seg;i++){var tt=i/seg,amp=(i===0||i===seg)?0:0.34*(i%2?1:-1);pts.push([p.x+dx*tt+nx*amp,p.y+dy*tt+ny*amp]);}
+ var d='M'+f2(pts[0][0])+' '+f2(pts[0][1]);for(i=1;i<pts.length;i++){var mx=(pts[i-1][0]+pts[i][0])/2,my=(pts[i-1][1]+pts[i][1])/2;d+=' Q'+f2(pts[i-1][0])+' '+f2(pts[i-1][1])+' '+f2(mx)+' '+f2(my);}d+=' L'+f2(q.x)+' '+f2(q.y);
+ var ex=nx*0.09,ey=ny*0.09;
+ return '<path d="'+d+'" stroke="'+INK+'" stroke-width=".3" stroke-linecap="round" fill="none"/><path d="'+d+'" stroke="'+col+'" stroke-width=".21" stroke-linecap="round" fill="none"/><path d="'+d+'" stroke="#fff" stroke-opacity=".55" stroke-width=".06" stroke-dasharray=".08 .22" stroke-linecap="round" fill="none"/>'+
+  '<image href="img/snake-'+(hn||'teal')+'.webp" x="'+f2(p.x-0.5)+'" y="'+f2(p.y-0.62)+'" width="1" height="1"/>';}
+var SPLAB={goose:'Oie : rejoue le même nombre',bridge:'Pont : saute plus loin',inn:'Auberge : passe 1 tour',well:'Puits : passe 2 tours',maze:'Labyrinthe : recule',restart:'Retour au départ'};
+function fitWidth(c,r){return 'width:min(100%,calc((100vh - 150px) * '+c+' / '+r+'));--pt:'+(r/c*100)+'%';}
+function ruleLine(){if(G.type==='snakes'||G.type==='goose'){for(var i=0;i<QMODES.length;i++)if(QMODES[i][0]===G.opts.qmode)return QMODES[i][1]+' — '+QMODES[i][2];}
+ if(G.type==='trivia')return 'Gagnez '+G.opts.need+' part(s). Bonne réponse sur une case QG (grand rond) = part de cette couleur.'+(G.opts.extra?' Bonne réponse = on rejoue.':'');
+ if(G.type==='quiz')return 'Choisissez une catégorie et une valeur. Bonne réponse = les points.'+(G.opts.steal?' Mauvaise réponse : l’équipe suivante peut voler.':'')+' Tableau vide : le meilleur score gagne.';
+ if(G.type==='four')return 'Bonne réponse = votre jeton tombe dans la colonne choisie. Alignez 4 jetons (ligne, colonne ou diagonale) !'+(G.opts.steal?' Mauvaise réponse : l’équipe suivante peut jouer le coup.':'');
+ if(G.type==='memory')return 'Retournez 2 cartes : une question et SA réponse. Paire = 1 point et on rejoue. Faites lire la paire à voix haute !';
+ if(G.type==='race')return 'Bonne réponse = '+(G.opts.move==='dice'?'on lance le dé et on avance':'+'+(G.opts.move==='two'?2:1)+' case(s)')+'. Premier à la ligne d’arrivée ('+G.board.L+' cases) !';
+ if(G.type==='wheel')return 'Tournez la roue, répondez à la catégorie et gagnez les points du secteur. Premier à '+G.opts.target+' points !';
+ return 'Alignez '+(G.board.N===3?3:4)+' cases.'+(G.opts.steal?' Mauvaise réponse : l’équipe suivante peut voler la case.':'');}
+function renderBoard(){if(!BOARDG[G.type]){renderNew();return;}var B=G.board,h='',i,cats=G.deck.cats;
+ if(G.type==='snakes'||G.type==='goose'){var c=B.c,r=B.r;
+  h+='<div class="bd" style="'+fitWidth(c,r)+'"><div class="layer grid" style="grid-template-columns:repeat('+c+',1fr)">';
+  for(var y=0;y<r;y++){var row=r-1-y;for(var col=0;col<c;col++){var n=row*c+(row%2===0?col+1:c-col),cls='sq',lab='',ic='';
+   if(n===B.L){cls+=' goal';lab=' data-l="'+T('finishL')+'"';}else if(n===1){cls+=' start';lab=' data-l="'+T('startL')+'"';}
+   if(G.type==='goose'&&B.sp[n])ic='<span class="ic"><img src="img/sp-'+B.sp[n].k+'.webp" alt=""></span>';
+   h+='<div class="'+cls+'"'+lab+' style="background:'+TINT[(n+row)%6]+'">'+n+ic+'</div>';}}
+  h+='</div>';
+  if(G.type==='snakes'){h+='<svg class="layer svgl" viewBox="0 0 '+c+' '+r+'" preserveAspectRatio="none">';for(i=0;i<B.lad.length;i++)h+=ladderSVG(B.lad[i][0],B.lad[i][1],c,r);for(i=0;i<B.sn.length;i++)h+=snakeSVG(B.sn[i][0],B.sn[i][1],c,r,i%2?'#FF4F8B':'#19B394',i%2?'pink':'teal');h+='</svg>';}
+  h+='<div class="layer pawns" id="pawns"></div></div>';
+  if(G.type==='goose'){h+='<div class="legend">';var seen={};for(var k in B.sp)seen[B.sp[k].k]=1;for(var kk in SPLAB)if(seen[kk])h+='<span class="chip" style="--cc:var(--paper);color:var(--ink)"><img src="img/sp-'+kk+'.webp" alt="" width="26" height="26">'+SPLAB[kk]+'</span>';h+='</div>';}
+ }else if(G.type==='trivia'){var L=B.L,sp=2*Math.PI*40/L,rs=Math.min(4.4,sp*0.38),rh=Math.min(6,sp*0.55);
+  h+='<div class="bd" style="'+fitWidth(1,1)+'"><svg class="layer ring" viewBox="0 0 100 100">';
+  h+='<circle cx="50" cy="50" r="40" fill="none" stroke="'+INK+'" stroke-width="'+f2(rs*2.3)+'"/><circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="'+f2(rs*1.6)+'"/>';
+  for(i=0;i<B.n;i++){var hp=ringXY(i*6,L);h+='<line x1="50" y1="50" x2="'+f2(hp.x)+'" y2="'+f2(hp.y)+'" stroke="'+cats[i].col+'" stroke-width="2.4" stroke-dasharray="2 2"/>';}
+  for(i=0;i<B.n;i++)h+='<path d="'+sector(50,50,21,-Math.PI/2+i*2*Math.PI/B.n,-Math.PI/2+(i+1)*2*Math.PI/B.n)+'" fill="'+cats[i].col+'" stroke="'+INK+'" stroke-width="1.2"/>';
+  h+='<circle cx="50" cy="50" r="9" fill="#fff" stroke="'+INK+'" stroke-width="1.2"/><text x="50" y="49" text-anchor="middle" font-family="Fredoka, Lexend, sans-serif" font-weight="700" font-size="4.2" fill="'+INK+'">PIE</text><text x="50" y="54" text-anchor="middle" font-family="Fredoka, Lexend, sans-serif" font-weight="700" font-size="4.2" fill="'+INK+'">QUEST</text>';
+  for(i=0;i<L;i++){var p=ringXY(i,L),s=B.sq[i],rr=s.hq?rh:rs,fill=s.again?'#fff':cats[s.cat].col,hl=G.phase==='choose'&&G.choices&&G.choices.indexOf(i)>=0;
+   h+='<g'+(hl?' data-act="sq" data-i="'+i+'"':'')+'>';
+   if(hl)h+='<circle class="hl" cx="'+f2(p.x)+'" cy="'+f2(p.y)+'" r="'+f2(rr+1.6)+'" fill="#fff" stroke="'+INK+'"/>';
+   h+='<circle cx="'+f2(p.x)+'" cy="'+f2(p.y)+'" r="'+f2(rr)+'" fill="'+fill+'" stroke="'+INK+'" stroke-width=".8"/>';
+   if(s.hq)h+='<circle cx="'+f2(p.x)+'" cy="'+f2(p.y)+'" r="'+f2(rr*0.55)+'" fill="none" stroke="#fff" stroke-width=".9"/>';
+   if(s.again)h+='<image href="img/die.webp" x="'+f2(p.x-rr*0.95)+'" y="'+f2(p.y-rr*0.95)+'" width="'+f2(rr*1.9)+'" height="'+f2(rr*1.9)+'"/>';
+   h+='</g>';}
+  h+='</svg><div class="layer pawns" id="pawns"></div></div><div class="legend">';
+  for(i=0;i<B.n;i++)h+='<span class="chip" style="--cc:'+cats[i].col+'">'+catImg(cats[i])+esc(cats[i].n)+'</span>';
+  h+='<span class="chip" style="--cc:#fff"><img src="img/die.webp" alt="" width="24" height="24"> '+T('rollAgainLeg')+'</span></div>';
+ }else{var N=B.N,wl=G.winLine||[];h+='<div class="bd" style="'+fitWidth(1,1)+'"><div class="ttt" style="grid-template-columns:repeat('+N+',1fr)">';
+  for(i=0;i<N*N;i++){var ce=B.cells[i],ct=cats[ce.cat]||{n:'?',col:'#ddd'};
+   if(ce.o>=0){var tm=G.teams[ce.o];h+='<div class="cell own'+(wl.indexOf(i)>=0?' win':'')+'" style="--tc:'+tm.color+'">'+token(tm.color,80,tm.v)+'<span>'+esc(tm.name)+'</span></div>';}
+   else h+='<button class="cell" style="--cc:'+TINT[PAL.indexOf(ct.col)>=0?PAL.indexOf(ct.col):ce.cat%6]+';border-color:'+INK+'" data-act="cell" data-i="'+i+'">'+catImg(ct,0,'cbig')+'<span class="chip" style="--cc:'+ct.col+'">'+esc(ct.n)+'</span></button>';}
+  h+='</div></div>';}
+ h+='<p class="rule">'+esc(ruleLine())+'</p>';
+ $('bw').innerHTML=h;buildPawns();}
+function ringXY(i,L){var a=-Math.PI/2+i*2*Math.PI/L;return {x:50+40*Math.cos(a),y:50+40*Math.sin(a)};}
+var OFF=[[0,0],[-.24,-.1],[.24,-.1],[-.24,.2],[.24,.2],[0,.28]];
+function buildPawns(){var P=$('pawns');if(!P)return;var h='';for(var i=0;i<G.teams.length;i++){var t=G.teams[i];h+='<div class="pawn" id="pw'+i+'">'+token(t.color,40,t.v)+'</div>';}P.innerHTML=h;updatePawns();}
+function updatePawns(){if(G.type==='race'){updateLanes();return;}if(!$('pawns'))return;var B=G.board,groups={},i;
+ for(i=0;i<G.teams.length;i++){var key=G.type==='trivia'?G.teams[i].pos:Math.max(1,G.teams[i].pos);(groups[key]=groups[key]||[]).push(i);}
+ for(i=0;i<G.teams.length;i++){var t=G.teams[i],el=$('pw'+i);if(!el)continue;var key2=G.type==='trivia'?t.pos:Math.max(1,t.pos),g=groups[key2],k=g.indexOf(i),o=OFF[g.length>1?k+1:0]||OFF[0],x,y,w;
+  if(G.type==='trivia'){var p=ringXY(t.pos,B.L);x=p.x+o[0]*14;y=p.y+2.5+o[1]*10;w=g.length>1?6.8:9;}
+  else{var q=sqXY(t.pos,B.c,B.r);x=(q.x+o[0]*(g.length>1?1:0))/B.c*100;y=(q.y+0.4+(g.length>1?o[1]*0.7:0))/B.r*100;w=(g.length>1?50:74)/B.c;}
+  el.style.left=f2(x)+'%';el.style.top=f2(y)+'%';el.style.width=f2(w)+'%';el.className='pawn'+(i===G.turn&&G.phase!=='over'?' cur':'')+(el.className.indexOf('jump')>=0?' jump':'');}}
+
+/* ---------- side panel ---------- */
+var PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function dieHTML(v){var h='';for(var i=0;i<9;i++)h+='<i'+(PIPS[v].indexOf(i)>=0?' class="on"':'')+'></i>';return h;}
+function instr(){if(G.phase==='over')return T('gameOver');if(G.phase==='choose')return T('pickGlow');if(G.phase==='pick')return T(G.type==='quiz'?'pickQuiz':G.type==='four'?'pickCol':G.type==='memory'?'turnCards':'pickGrid');if(G.phase==='question')return T('answerQ');if(G.phase==='moving')return T('moving');
+ if(G.type==='race')return T('answerMove');if(G.type==='wheel')return T('spinWheel');if((G.type==='snakes'||G.type==='goose')&&G.opts.qmode==='before')return T('answerFirst');return T('rollDice');}
+function renderSide(){var S=$('side');if(!S)return;var t=G.phase==='over'&&G.winner>=0?G.teams[G.winner]:cur(),h='',i;
+ h+='<div class="turn card" style="--tc:'+t.color+'">'+token(t.color,58,t.v)+'<div><b>'+(G.phase==='over'&&G.winner>=0?esc(T('winnerT',{t:t.name})):esc(t.name))+'</b><span>'+(G.phase==='over'?T('wellDone'):T('yourTurn')+' — '+instr())+'</span></div></div>';
+ var hasDie=G.type==='snakes'||G.type==='goose'||G.type==='trivia'||(G.type==='race'&&G.opts.move==='dice');
+ if(!PICKG[G.type]||G.phase==='over'){h+='<div class="roll card">'+(hasDie?'<div class="die" id="die" aria-label="Dé : '+G.lastRoll+'">'+dieHTML(G.lastRoll)+'</div>':'');
+  if(G.phase==='over')h+='<button class="btn big yel" data-act="again" style="flex:1">'+T('playAgain')+'</button>';
+  else h+='<button class="btn big pink" data-act="roll" style="flex:1"'+(G.phase!=='roll'?' disabled':'')+'>'+(G.phase==='roll'?(G.type==='race'||((G.type==='snakes'||G.type==='goose')&&G.opts.qmode==='before')?T('btnQ'):G.type==='wheel'?T('btnSpin'):T('btnRoll')):'…')+'</button>';
+  h+='</div>';}
+ h+='<div class="tlist card">';for(i=0;i<G.teams.length;i++){var tm=G.teams[i],info='';
+  if(G.type==='snakes'||G.type==='goose')info=(tm.pos===0?T('start'):T('square')+' '+tm.pos)+' / '+G.board.L+(tm.skip?' · '+TP('missT',tm.skip):'');
+  else if(G.type==='trivia')info=T('wedges')+' : '+tm.wedges.length+' / '+G.opts.need;
+  else if(G.type==='race')info=(tm.pos===0?T('start'):T('square')+' '+tm.pos)+' / '+G.board.L;
+  else if(G.type==='quiz')info=T('points')+' : '+tm.score;
+  else if(G.type==='wheel')info=T('points')+' : '+tm.score+' / '+G.opts.target;
+  else if(G.type==='memory')info=T('pairs')+' : '+tm.score;
+  else if(G.type==='four')info=T('discs')+' : '+tm.cells;
+  else info=T('squares')+' : '+tm.cells;
+  h+='<div class="titem'+(i===G.turn&&G.phase!=='over'?' cur':'')+'">'+token(tm.color,36,tm.v)+'<div class="grow"><b>'+esc(tm.name)+'</b><small>'+info+'</small></div>'+(G.type==='trivia'?pie(G.deck.cats,tm.wedges,38):'')+'</div>';}
+ h+='</div><div class="tools"><button class="btn sm" data-act="arb">Arbitre</button><button class="btn sm" data-act="fs">Plein écran</button><button class="btn sm" data-act="quit">Quitter</button></div>';
+ h+='<div class="log card" aria-live="polite">';for(i=0;i<Math.min(G.log.length,12);i++)h+='<p>'+esc(G.log[i])+'</p>';h+='</div>';
+ S.innerHTML=h;}
+function refresh(){if(view!=='play')return;renderBoard();renderSide();}
+
+/* ---------- dice ---------- */
+function rollDie(cb){var d=$('die');busy=true;sfx('roll');var n=0;if(d)d.className='die rolling';
+ var tm=setInterval(function(){n++;if(d)d.innerHTML=dieHTML(rnd(1,6));if(n>=9){clearInterval(tm);var v=rnd(1,6);G.lastRoll=v;if(d){d.innerHTML=dieHTML(v);d.className='die';}busy=false;cb(v);}},75);}
+
+/* ---------- race logic ---------- */
+function racePath(pos,v){var L=G.board.L,cur2=pos,dir=1,list=[];for(var i=0;i<v;i++){if(dir===1&&cur2===L){if(!G.opts.exact)break;dir=-1;}cur2+=dir;list.push(cur2);if(!G.opts.exact&&cur2===L)break;}return list;}
+function animatePath(ti,list,done){var t=G.teams[ti],k=0;G.phase='moving';renderSide();busy=true;
+ (function step(){if(k>=list.length){busy=false;renderSide();done();return;}t.pos=list[k++];updatePawns();sfx('step');setTimeout(step,240);})();}
+function jumpTo(ti,to,done){var t=G.teams[ti],el=$('pw'+ti);t.pos=to;if(el)el.className+=' jump';updatePawns();busy=true;setTimeout(function(){if(el)el.className=el.className.replace(' jump','');busy=false;done();},760);}
+function raceSpecial(p){var B=G.board,i;if(G.type==='snakes'){for(i=0;i<B.lad.length;i++)if(B.lad[i][0]===p)return {k:'ladder',to:B.lad[i][1],good:true};for(i=0;i<B.sn.length;i++)if(B.sn[i][0]===p)return {k:'snake',to:B.sn[i][1],good:false};return null;}
+ return B.sp[p]||null;}
+var SPQ={ladder:'Ladder! Answer correctly to climb.',snake:'Snake! Answer correctly to escape.',goose:'Goose! Answer correctly to fly again.',bridge:'Bridge! Answer correctly to cross.',inn:'The inn! Answer correctly to keep going.',well:'The well! Answer correctly to climb out.',maze:'The maze! Answer correctly to find the way.',restart:'Danger! Answer correctly or go back to Start!'};
+function raceRolled(v){var t=cur();t.prev=t.pos;log(T('dice',{t:t.name,n:v}));animatePath(G.turn,racePath(t.pos,v),function(){landed(G.turn);});}
+function landed(ti){var t=G.teams[ti];if(t.pos===G.board.L){win(ti);return;}
+ var sp=raceSpecial(t.pos),m=G.opts.qmode;
+ if(m==='land'){ask(-1,function(ok){if(!ok){log(T('backTo',{t:t.name,s:where(t.prev)}));jumpTo(ti,t.prev,endTurn);return;}if(sp)applySpecial(ti,sp,true);else endTurn();});return;}
+ if(m==='special'&&sp){ask(-1,function(ok){applySpecial(ti,sp,sp.good?ok:!ok);},{title:T(sp.k+'Q')});return;}
+ if(sp)applySpecial(ti,sp,true);else endTurn();}
+function applySpecial(ti,sp,doIt){var t=G.teams[ti];
+ if(!doIt){log(T(sp.good?'noBonus':'trapAvoided',{t:t.name}));endTurn();return;}
+ var after=function(){if(t.pos===G.board.L)win(ti);else endTurn();};
+ if(sp.k==='ladder'||sp.k==='bridge'){log(T(sp.k,{t:t.name,n:sp.to}));sfx('up');jumpTo(ti,sp.to,after);}
+ else if(sp.k==='snake'||sp.k==='maze'||sp.k==='restart'){log(T(sp.k==='restart'?'danger':sp.k,{t:t.name,s:where(sp.to)}));sfx('down');jumpTo(ti,sp.to,after);}
+ else if(sp.k==='goose'){log(T('gooseL',{t:t.name,n:G.lastRoll}));sfx('up');animatePath(ti,racePath(t.pos,G.lastRoll),function(){landed(ti);});}
+ else{t.skip+=sp.skip;log(T(sp.k,{t:t.name,m:TP('missT',sp.skip)}));sfx('down');endTurn();}}
+function endTurn(){if(!G||G.phase==='over')return;var n=G.teams.length,g=0;G.turn=(G.turn+1)%n;
+ while(G.teams[G.turn].skip>0&&g<n*6){G.teams[G.turn].skip--;log(T('missTurn',{t:G.teams[G.turn].name}));G.turn=(G.turn+1)%n;g++;}
+ G.phase=basePhase();G.choices=null;saveGame();refresh();}
+function mainAction(){if(busy||!G)return;if(G.phase==='over'){replay();return;}if(G.phase!=='roll')return;
+ if(G.type==='race'){raceDayTurn();return;}if(G.type==='wheel'){spinWheel();return;}if(G.type==='trivia'){rollDie(triviaRolled);return;}if(PICKG[G.type])return;
+ if(G.opts.qmode==='before'){var t=cur();ask(-1,function(ok){if(ok){G.phase='moving';renderSide();setTimeout(function(){rollDie(raceRolled);},250);}else{log(T('noRoll',{t:t.name}));endTurn();}});return;}
+ rollDie(raceRolled);}
+
+/* ---------- trivia logic ---------- */
+function triviaRolled(v){var t=cur(),L=G.board.L,a=(t.pos+v)%L,b=((t.pos-v)%L+L)%L;G.choices=a===b?[a]:[a,b];G.phase='choose';log(T('dice',{t:t.name,n:v}));saveGame();refresh();}
+function triviaMove(i){var t=cur(),L=G.board.L,v=G.lastRoll,dir=(i===(t.pos+v)%L)?1:-1,list=[],p=t.pos;for(var k=0;k<v;k++){p=((p+dir)%L+L)%L;list.push(p);}
+ G.choices=null;G.phase='moving';renderBoard();animatePath(G.turn,list,function(){triviaLand(G.turn);});}
+function triviaLand(ti){var t=G.teams[ti],s=G.board.sq[t.pos];
+ if(s.again){log(T('rollAgain',{t:t.name}));sfx('up');G.phase='roll';saveGame();refresh();return;}
+ var cn=G.deck.cats[s.cat].n;
+ ask(s.cat,function(ok){if(ok){if(s.hq&&t.wedges.indexOf(s.cat)<0){t.wedges.push(s.cat);log(T('wedgeWon',{t:t.name,c:cn}));sfx('win');if(t.wedges.length>=G.opts.need){win(ti);return;}}else log(T('correctLog',{t:t.name}));
+   if(G.opts.extra){G.phase='roll';saveGame();refresh();return;}}else log(T('wrongLog',{t:t.name}));endTurn();},{title:s.hq?(t.wedges.indexOf(s.cat)<0?T('wedgeQ',{c:cn}):T('hqHave')):''});}
+
+/* ---------- tic-tac logic ---------- */
+function tttPick(i){var c=G.board.cells[i];if(c.o>=0)return;var ti=G.turn,t=cur();
+ ask(c.cat,function(ok){if(ok){claim(ti,i);return;}log(T('wrongLog',{t:t.name}));
+  if(G.opts.steal&&G.teams.length>1){var st=(ti+1)%G.teams.length;log(T('stealIt',{t:G.teams[st].name}));setTimeout(function(){ask(c.cat,function(ok2){if(ok2){claim(st,i);return;}log(T('nobody'));endTurn();},{team:st,title:T('stealSq')});},400);return;}
+  endTurn();});}
+function lineFor(ti){var N=G.board.N,k=N===3?3:4,C=G.board.cells,dirs=[[0,1],[1,0],[1,1],[1,-1]];
+ for(var r=0;r<N;r++)for(var c=0;c<N;c++)for(var d=0;d<4;d++){var line=[],ok=true;for(var s=0;s<k;s++){var rr=r+dirs[d][0]*s,cc=c+dirs[d][1]*s;if(rr<0||cc<0||rr>=N||cc>=N||C[rr*N+cc].o!==ti){ok=false;break;}line.push(rr*N+cc);}if(ok)return line;}
+ return null;}
+function claim(ti,i){var t=G.teams[ti];G.board.cells[i].o=ti;t.cells++;log(T('taken',{t:t.name}));var ln=lineFor(ti);if(ln){G.winLine=ln;win(ti);return;}
+ var full=true;for(var k=0;k<G.board.cells.length;k++)if(G.board.cells[k].o<0)full=false;
+ if(full){var best=-1,bi=-1,tie=false;for(k=0;k<G.teams.length;k++){if(G.teams[k].cells>best){best=G.teams[k].cells;bi=k;tie=false;}else if(G.teams[k].cells===best)tie=true;}win(tie?-1:bi);return;}
+ endTurn();}
+
+/* ---------- new games ---------- */
+var PICKG={tictac:1,quiz:1,four:1,memory:1};
+var COVERS={snakes:1,goose:1,trivia:1,tictac:1,quiz:1,four:1,memory:1,race:1,wheel:1};var BOARDG={snakes:1,goose:1,trivia:1,tictac:1};
+var CATIC=['Grammaire (puzzle)','Vocabulaire (livre)','Culture (bus)','Oral (micro)','Prononciation (bouche)','Traduction (bulles)'];
+function catIc(c){if(!c)return -1;if(c.ic!=null)return c.ic;var n=c.n||'';if(/gram/i.test(n))return 0;if(/vocab|word|lexi|mot|wortschatz/i.test(n))return 1;if(/cultur|civili|kultur/i.test(n))return 2;if(/speak|oral|talk|describe|opinion|parl|habla|sprech/i.test(n))return 3;if(/pronun|phon|sound|aussprach/i.test(n))return 4;if(/transl|tradu|m[ée]diat|übersetz/i.test(n))return 5;return -1;}
+function catImg(c,sz,cls){var k=catIc(c);return k>=0?'<img class="'+(cls||'ci')+'" src="img/cat-'+k+'.webp" alt=""'+(sz?' width="'+sz+'" height="'+sz+'"':'')+'>':'';}
+function basePhase(){return PICKG[G.type]?'pick':'roll';}
+function genQuiz(rows,nc){var cells=[];for(var r=0;r<rows;r++)for(var c=0;c<nc;c++)cells.push({cat:c,val:(r+1)*100,o:-1});return {rows:rows,n:nc,cells:cells};}
+function memEligible(D){var r=[];for(var i=0;i<D.qs.length;i++){var q=D.qs[i];if(q.t==='tf'||!q.a||/teacher decides|profesor decide|lehrkraft entscheidet|insegnante decide|professor decideix/i.test(q.a)||/^useful/i.test(q.a)||/^(e\.g\.|p\. ej\.|z\. b\.|es\.|p\. ex\.)/i.test(q.a)||q.q.length>90||q.a.length>60)continue;r.push(i);}return r;}
+function genMemory(D,pairs){var el=shuffle(memEligible(D)).slice(0,pairs),cards=[];for(var i=0;i<el.length;i++){var q=D.qs[el[i]];cards.push({p:i,s:'q',t:q.q,c:q.c,o:-1});cards.push({p:i,s:'a',t:q.a,c:q.c,o:-1});}return {cards:shuffle(cards),pairs:el.length};}
+function genWheel(nc){var s=[],i;for(i=0;i<nc;i++)s.push({cat:i,pts:1});for(i=0;i<nc;i++)s.push({cat:i,pts:2});if(nc<=3){for(i=0;i<nc;i++)s.push({cat:i,pts:3});}s.splice(Math.floor(s.length/2),0,{bonus:2});s.push({pass:1});return {sec:s,rot:0};}
+function genFour(){var g=[];for(var i=0;i<42;i++)g.push(-1);return {C:7,R:6,g:g,last:-1,lastT:0};}
+function lineGen(R,C,k,get,ti){var d=[[0,1],[1,0],[1,1],[1,-1]];for(var r=0;r<R;r++)for(var c=0;c<C;c++)for(var j=0;j<4;j++){var L=[],ok=true;for(var s=0;s<k;s++){var rr=r+d[j][0]*s,cc=c+d[j][1]*s;if(rr<0||cc<0||rr>=R||cc>=C||get(rr*C+cc)!==ti){ok=false;break;}L.push(rr*C+cc);}if(ok)return L;}return null;}
+function finishScore(){var best=-1,bi=-1,tie=false;for(var k=0;k<G.teams.length;k++){var sc=G.type==='four'?G.teams[k].cells:G.teams[k].score;if(sc>best){best=sc;bi=k;tie=false;}else if(sc===best)tie=true;}win(tie?-1:bi);}
+
+function fakeArt(k){var h='<div class="fart f-'+k+'">',i;
+ if(k==='quiz'){h+='<div class="fq">';for(i=0;i<12;i++)h+='<b style="background:'+PAL[i%4]+'">'+((Math.floor(i/4)+1)*100)+'</b>';h+='</div><img class="fp" src="img/pawn-2.webp" alt="">';}
+ else if(k==='four'){h+='<div class="f4">';var pat=[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,-1,-1,1,0,-1,0,1,1,0,1,0,1,0];for(i=0;i<24;i++)h+='<i'+(pat[i]>=0?' style="background:'+PAL[pat[i]]+'"':'')+'></i>';h+='</div><img class="fp" src="img/pawn-1.webp" alt="">';}
+ else if(k==='memory'){h+='<div class="fm"><b style="transform:rotate(-12deg)">?</b><b class="u" style="--cc:#3D7BFF;transform:rotate(-2deg)">She ___</b><b class="u" style="--cc:#FF4F8B;transform:rotate(9deg)">goes</b></div><img class="fp" src="img/pawn-4.webp" alt="">';}
+ else if(k==='race'){h+='<div class="fr">';var at=[70,45,85];for(i=0;i<3;i++)h+='<div><img src="img/pawn-'+[0,3,5][i]+'.webp" alt="" style="left:'+at[i]+'%"></div>';h+='</div>';}
+ else if(k==='wheel'){h+='<div class="fw"></div><i class="fwp"></i><img class="fp" src="img/pawn-0.webp" alt="">';}
+ return h+'</div>';}
+
+function renderNew(){var B=G.board,h='',i,k,cats=G.deck.cats;
+ if(G.type==='quiz'){h+='<div class="qboard" style="grid-template-columns:repeat('+B.n+',minmax(0,1fr))">';
+  for(i=0;i<B.n;i++)h+='<div class="qcat" style="--cc:'+cats[i].col+'">'+catImg(cats[i])+'<span>'+esc(cats[i].n)+'</span></div>';
+  for(i=0;i<B.cells.length;i++){var ce=B.cells[i],cc=cats[ce.cat]||{col:'#ddd'};
+   if(ce.o>=0){var tm=G.teams[ce.o];h+='<div class="qv done" style="--tc:'+tm.color+'">'+token(tm.color,40,tm.v)+'<span>'+ce.val+'</span></div>';}
+   else if(ce.o===-2)h+='<div class="qv gone"><span>'+ce.val+'</span></div>';
+   else h+='<button class="qv" style="--cc:'+cc.col+'" data-act="qcell" data-i="'+i+'">'+ce.val+'</button>';}
+  h+='</div>';}
+ else if(G.type==='four'){var wl=G.winLine||[],fresh=Date.now()-B.lastT<900;
+  h+='<div class="bd" style="'+fitWidth(B.C,B.R+0.85)+'"><div class="layer c4wrap"><div class="c4h" style="grid-template-columns:repeat('+B.C+',1fr)">';
+  for(k=0;k<B.C;k++)h+='<button data-act="col" data-c="'+k+'"'+(B.g[k]>=0?' disabled':'')+' aria-label="Column '+(k+1)+'"><svg viewBox="0 0 24 24" width="60%" height="60%"><path d="M5 8h14l-7 9z" fill="'+cur().color+'" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/></svg></button>';
+  h+='</div><div class="c4" style="grid-template-columns:repeat('+B.C+',1fr)">';
+  for(i=0;i<B.R*B.C;i++){var o=B.g[i],cl='hole'+(wl.indexOf(i)>=0?' win':'')+(i===B.last&&fresh?' drop':'');
+   h+='<div class="'+cl+'" data-act="col" data-c="'+(i%B.C)+'">'+(o>=0?'<span class="disc" style="background:'+G.teams[o].color+'"><img src="img/pawn-'+(G.teams[o].v%6)+'.webp" alt=""></span>':'')+'</div>';}
+  h+='</div></div></div>';}
+ else if(G.type==='memory'){var nC=B.cards.length,cols=nC<=12?4:nC<=20?5:6,fl=G.flip||[];h+='<div class="mem" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">';
+  for(i=0;i<nC;i++){var cd=B.cards[i],ct=cats[cd.c]||{col:'#ddd'},up=cd.o>=0||fl.indexOf(i)>=0;
+   if(up)h+='<div class="mcard up'+(cd.o>=0?' got':'')+'" style="--cc:'+ct.col+(cd.o>=0?';--tc:'+G.teams[cd.o].color:'')+'"><small>'+catImg(ct)+T(cd.s==='q'?'question':'answer')+'</small><span>'+esc(cd.t)+'</span>'+(cd.o>=0?'<img class="mt" src="img/pawn-'+(G.teams[cd.o].v%6)+'.webp" alt="">':'')+'</div>';
+   else h+='<button class="mcard back" data-act="card" data-i="'+i+'" aria-label="Card '+(i+1)+'"></button>';}
+  h+='</div>';}
+ else if(G.type==='race'){h+='<div class="lanes">';for(i=0;i<G.teams.length;i++){var tm2=G.teams[i];
+   h+='<div class="lane'+(i===G.turn&&G.phase!=='over'?' cur':'')+'" style="--tc:'+tm2.color+'"><span class="lname">'+token(tm2.color,30,tm2.v)+esc(tm2.name)+'</span><div class="track" style="grid-template-columns:repeat('+(B.L+1)+',minmax(0,1fr))">';
+   for(k=0;k<=B.L;k++)h+='<i class="'+(k===0?'st':k===B.L?'fin':'')+'">'+(k===0?T('goL'):k===B.L?'':k)+'</i>';
+   h+='<div class="pawn lp" id="pw'+i+'">'+token(tm2.color,48,tm2.v)+'</div></div></div>';}
+  h+='</div>';}
+ else if(G.type==='wheel'){var S=B.sec,n=S.length,a=2*Math.PI/n;
+  h+='<div class="bd" style="'+fitWidth(1,1)+'"><svg class="layer" viewBox="0 0 100 100"><circle cx="50" cy="51.5" r="45" fill="'+INK+'"/><g id="wrot" style="transform-origin:50px 50px;transform:rotate('+B.rot+'deg);transition:transform 3.8s cubic-bezier(.15,.7,.2,1)">';
+  for(i=0;i<n;i++){var sc=S[i],mid=-Math.PI/2+i*a,col=sc.pass?'#FFFFFF':sc.bonus?'#FFE27A':cats[sc.cat].col,tx=50+29*Math.cos(mid),ty=50+29*Math.sin(mid);
+   h+='<path d="'+sector(50,50,44,mid-a/2,mid+a/2)+'" fill="'+col+'" stroke="'+INK+'" stroke-width=".8"/>';
+   h+='<text x="'+f2(tx)+'" y="'+f2(ty)+'" text-anchor="middle" dominant-baseline="central" transform="rotate('+f2(mid*180/Math.PI+(Math.cos(mid)<-0.01?180:0))+' '+f2(tx)+' '+f2(ty)+')" font-family="Fredoka, Lexend, sans-serif" font-weight="700" font-size="'+(sc.pass||sc.bonus?5:7.5)+'" fill="'+INK+'">'+(sc.pass?T('passL'):sc.bonus?'+'+sc.bonus+' '+T('freeL'):sc.pts+' '+T(sc.pts>1?'pts':'pt'))+'</text>';}
+  h+='<circle cx="50" cy="50" r="44" fill="none" stroke="'+INK+'" stroke-width="2"/></g><circle cx="50" cy="50" r="11" fill="#fff" stroke="'+INK+'" stroke-width="1.6"/><image href="img/pawn-'+(cur().v%6)+'.webp" x="40.5" y="39.5" width="19" height="19"/><path d="M50 15 L44 3 L56 3Z" fill="#FF4F8B" stroke="'+INK+'" stroke-width="1.4" stroke-linejoin="round"/></svg></div>';
+  h+='<div class="legend">';for(i=0;i<cats.length;i++)h+='<span class="chip" style="--cc:'+cats[i].col+'">'+catImg(cats[i])+esc(cats[i].n)+'</span>';h+='<span class="chip" style="--cc:#FFE27A">+2 '+T('freeL')+' : '+T('freeLeg')+'</span><span class="chip" style="--cc:#fff">'+T('passL')+' : '+T('passLeg')+'</span></div>';}
+ h+='<p class="rule">'+esc(ruleLine())+'</p>';
+ $('bw').innerHTML=h;if(G.type==='race')updateLanes();}
+function updateLanes(){var L=G.board.L;for(var i=0;i<G.teams.length;i++){var el=$('pw'+i);if(!el)continue;el.style.left=f2((G.teams[i].pos+0.5)/(L+1)*100)+'%';el.style.width=f2(Math.min(12,100/(L+1)*1.25))+'%';}}
+
+/* race */
+function raceDayTurn(){var t=cur(),ti=G.turn;ask(-1,function(ok){if(!ok){log(T('noMove',{t:t.name}));endTurn();return;}
+ var go=function(v){var list=[],p=t.pos;for(var k=0;k<v&&p<G.board.L;k++){p++;list.push(p);}log(TP('fwd',v,{t:t.name}));animatePath(ti,list,function(){if(t.pos>=G.board.L)win(ti);else endTurn();});};
+ if(G.opts.move==='dice'){G.phase='moving';renderSide();setTimeout(function(){rollDie(go);},250);}else go(G.opts.move==='two'?2:1);});}
+/* wheel */
+function spinWheel(){var B=G.board,n=B.sec.length,step=360/n,t=rnd(0,n-1),delta=((-t*step-B.rot)%360+360)%360,jit=(Math.random()-0.5)*step*0.6;
+ B.rot=B.rot+1440+delta+jit;busy=true;G.phase='moving';renderSide();var el=$('wrot');if(el)el.style.transform='rotate('+f2(B.rot)+'deg)';
+ for(var k=0;k<14;k++)(function(k){setTimeout(function(){sfx('tick');},k*k*18);})(k);
+ setTimeout(function(){busy=false;wheelLand(B.sec[t]);},3900);}
+function wheelLand(sc){var t=cur(),ti=G.turn;
+ if(sc.pass){log(T('passLog',{t:t.name}));sfx('bad');endTurn();return;}
+ if(sc.bonus){t.score+=sc.bonus;log(T('freeLog',{t:t.name,n:sc.bonus}));sfx('up');if(t.score>=G.opts.target){win(ti);return;}endTurn();return;}
+ ask(sc.cat,function(ok){if(ok){t.score+=sc.pts;log(TP('plusPts',sc.pts,{t:t.name}));if(t.score>=G.opts.target){win(ti);return;}}else log(T('wrongLog',{t:t.name}));endTurn();},{title:TP('forPts',sc.pts)});}
+/* quiz show */
+function quizPick(i){var B=G.board,ce=B.cells[i];if(ce.o!==-1)return;var ti=G.turn,t=cur(),cn=G.deck.cats[ce.cat].n;
+ ask(ce.cat,function(ok){if(ok){quizAward(ti,i);return;}log(T('wrongLog',{t:t.name}));
+  if(G.opts.steal&&G.teams.length>1){var st=(ti+1)%G.teams.length;setTimeout(function(){ask(ce.cat,function(ok2){if(ok2){quizAward(st,i);return;}ce.o=-2;log(T('nobodyWins',{n:ce.val}));quizNext();},{team:st,title:T('stealPts',{n:ce.val})});},400);return;}
+  ce.o=-2;quizNext();},{title:T('catFor',{c:cn,n:ce.val})});}
+function quizAward(ti,i){var ce=G.board.cells[i],t=G.teams[ti];ce.o=ti;t.score+=ce.val;log(T('plusVal',{t:t.name,n:ce.val}));quizNext();}
+function quizNext(){var C=G.board.cells;for(var k=0;k<C.length;k++)if(C[k].o===-1){endTurn();return;}finishScore();}
+/* four in a row */
+function fourPick(c){var B=G.board;if(B.g[c]>=0)return;var ti=G.turn,t=cur();
+ ask(-1,function(ok){if(ok){fourDrop(ti,c);return;}log(T('wrongLog',{t:t.name}));
+  if(G.opts.steal&&G.teams.length>1){var st=(ti+1)%G.teams.length;setTimeout(function(){ask(-1,function(ok2){if(ok2){fourDrop(st,c);return;}log(T('nobodyCol'));endTurn();},{team:st,title:T('stealMove')});},400);return;}
+  endTurn();},{title:T('dropQ',{n:c+1})});}
+function fourDrop(ti,c){var B=G.board,t=G.teams[ti];for(var r=B.R-1;r>=0;r--){var i=r*B.C+c;if(B.g[i]<0){B.g[i]=ti;B.last=i;B.lastT=Date.now();break;}}
+ t.cells++;sfx('step');log(T('disc',{t:t.name,n:c+1}));
+ var ln=lineGen(B.R,B.C,4,function(x){return B.g[x];},ti);if(ln){G.winLine=ln;win(ti);return;}
+ for(var k=0;k<B.C;k++)if(B.g[k]<0){endTurn();return;}win(-1);}
+/* memory */
+function memPick(i){var B=G.board,cd=B.cards[i];G.flip=G.flip||[];if(cd.o>=0||G.flip.indexOf(i)>=0||G.flip.length>=2)return;
+ G.flip.push(i);sfx('step');renderBoard();if(G.flip.length<2)return;
+ var a=B.cards[G.flip[0]],b=B.cards[G.flip[1]],t=cur();busy=true;
+ if(a.p===b.p&&a.s!==b.s){a.o=b.o=G.turn;t.score++;log(T('pair',{t:t.name}));sfx('ok');toast(T('pairToast'));
+  setTimeout(function(){G.flip=[];busy=false;for(var k=0;k<B.cards.length;k++)if(B.cards[k].o<0){saveGame();refresh();return;}finishScore();},700);}
+ else{setTimeout(function(){sfx('bad');},250);setTimeout(function(){G.flip=[];busy=false;log(T('noPair',{t:t.name}));endTurn();},1900);}}
+
+/* ---------- questions ---------- */
+function idxOfCat(c){var r=[];for(var i=0;i<G.deck.qs.length;i++)if(G.deck.qs[i].c===c)r.push(i);return r;}
+function drawQ(cat){var D=G.deck,i;if(cat<0){var cs=[];for(i=0;i<D.cats.length;i++)if(idxOfCat(i).length)cs.push(i);if(!cs.length)return {cat:0,q:null};cat=cs[rnd(0,cs.length-1)];}
+ var pool=G.pool[cat];if(!pool||!pool.length)pool=G.pool[cat]=shuffle(idxOfCat(cat));if(!pool.length)return {cat:cat,q:null};
+ return {cat:cat,q:D.qs[pool.shift()]};}
+function ask(cat,cb,opt){opt=opt||{};var d=drawQ(cat);Q={req:cat,cat:d.cat,item:d.q,cb:cb,team:opt.team!=null?opt.team:G.turn,title:opt.title||'',done:false,shown:false,picked:null,result:null,timeUp:false,order:null};G.phase='question';saveGame();renderSide();renderQ();}
+function renderQ(){var c=G.deck.cats[Q.cat]||{n:'Question',col:'#ddd'},t=G.teams[Q.team],it=Q.item,h='<div style="--cc:'+c.col+'">';
+ h+='<div class="qhead"><span class="chip">'+catImg(c)+esc(c.n)+'</span><span class="who">'+token(t.color,40,t.v)+esc(t.name)+'</span></div>';
+ if(Q.title)h+='<p class="qtitle">'+esc(Q.title)+'</p>';
+ if(G.timer>0)h+='<div class="tbar"><img src="img/timer.webp" alt="" width="40" height="40"><div><i id="tbi"></i></div><b id="tbn">'+G.timer+'</b></div>';
+ if(!it){h+='<p class="qtext">'+esc(T('noQ'))+'</p><div class="judge"><button class="btn big teal" data-act="qOk">✓ '+T('correct')+'</button><button class="btn big red" data-act="qBad">✗ '+T('wrong')+'</button></div></div>';showModal(h,true);startTimer();return;}
+ h+='<p class="qtext">'+esc(it.q)+'</p>';
+ if(it.t==='mcq'||it.t==='tf'){if(!Q.order){Q.order=it.t==='tf'?['True','False']:shuffle([it.a].concat(it.w||[]).filter(function(x){return String(x).trim()!=='';}));}
+  h+='<div class="choices">';for(var i=0;i<Q.order.length;i++){var o=Q.order[i],cls='btn choice';if(Q.result!==null){if(o===it.a)cls+=' good';else if(i===Q.picked)cls+=' bad';}
+   h+='<button class="'+cls+'" data-act="qChoice" data-k="'+i+'"'+(Q.result!==null?' disabled style="opacity:1"':'')+'>'+String.fromCharCode(65+i)+'. '+esc(it.t==='tf'?T(o==='True'?'TRUE':'FALSE'):o)+'</button>';}
+  h+='</div>';
+  if(Q.result!==null)h+='<p class="result" style="color:'+(Q.result?'#19B394':'#FF5A4E')+'">'+(Q.result?T('correctX'):(Q.timeUp&&Q.picked===null?T('timeUp'):T('wrongX')))+'</p><div class="judge"><button class="btn big pink" data-act="qNext">'+T('cont')+'</button></div>';
+ }else{if(Q.shown||Q.timeUp)h+='<div class="ans"><small>'+(Q.timeUp?T('timeUp')+' — ':'')+T('answer')+'</small>'+esc(it.a||T('teacherDecides'))+'</div>';
+  h+='<div class="judge">'+(Q.shown?'':'<button class="btn big" data-act="qReveal">'+T('showAnswer')+'</button>')+'<button class="btn big teal" data-act="qOk">✓ '+T('correct')+'</button><button class="btn big red" data-act="qBad">✗ '+T('wrong')+'</button></div>';}
+ if(Q.result===null)h+='<button class="linkb" data-act="qSwap">Autre question</button>';
+ h+='</div>';showModal(h,true);if(!qTimer&&Q.result===null&&!Q.timeUp)startTimer();}
+function startTimer(){stopTimer();if(!(G.timer>0))return;var t0=Date.now(),last=-1;
+ qTimer=setInterval(function(){var rem=G.timer-(Date.now()-t0)/1000;var bi=$('tbi'),bn=$('tbn');if(bi)bi.style.width=Math.max(0,rem/G.timer*100)+'%';var s=Math.ceil(Math.max(0,rem));if(bn)bn.textContent=s;
+  if(s!==last&&s<=5&&s>0)sfx('tick');last=s;
+  if(rem<=0){stopTimer();if(!Q||Q.done)return;Q.timeUp=true;sfx('bad');if(Q.item&&(Q.item.t==='mcq'||Q.item.t==='tf')){Q.result=false;}renderQ();var bi2=$('tbi');if(bi2)bi2.style.width='0%';var bn2=$('tbn');if(bn2)bn2.textContent='0';}},100);}
+function stopTimer(){if(qTimer){clearInterval(qTimer);qTimer=null;}}
+function finishQ(ok){if(!Q||Q.done)return;Q.done=true;stopTimer();closeModal();var cb=Q.cb;Q=null;cb(ok);}
+
+/* ---------- end ---------- */
+function win(ti){G.phase='over';G.winner=ti;log(ti>=0?T('winnerT',{t:G.teams[ti].name}):T('tie'));saveGame();refresh();sfx('win');confetti();setTimeout(showWin,600);}
+function showWin(){if(!G||G.phase!=='over'||view!=='play')return;var ti=G.winner,h='<div class="winbox">';
+ if(ti>=0){var t=G.teams[ti];h+='<div class="podium"><img src="img/podium.webp" alt=""><img class="champ" src="img/pawn-'+(t.v%6)+'.webp" alt=""></div><h2 style="color:'+t.color+'">'+esc(T('winnerT',{t:t.name}))+'</h2><p class="muted">'+T('congrats')+'</p>';}
+ else h+='<img src="img/trophy.webp" alt="" width="150" height="150"><h2>'+T('tie')+'</h2><p class="muted">'+T('tieTxt')+'</p>';
+ h+='<div class="judge" style="justify-content:center;margin-top:14px"><button class="btn big pink" data-act="again">'+T('playAgain')+'</button><button class="btn big" data-act="closeM">Voir le plateau</button><button class="btn big" data-act="go" data-v="home">Accueil</button></div></div>';showModal(h,false);}
+function replay(){if(!G)return;setup={game:G.type,lang:G.lang||'en',n:G.teams.length,names:G.teams.map(function(t){return t.name;}),deckId:G.deck.id,timer:G.timer,opts:clone(G.opts)};if(!deckById(setup.deckId))setup.deckId=decks[0].id;closeModal();startGame();}
+function confetti(){if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var fx=$('fx'),h='';for(var i=0;i<90;i++)h+='<i style="left:'+Math.random()*100+'%;background:'+PAL[i%6]+';animation-delay:'+(Math.random()*0.9).toFixed(2)+'s;animation-duration:'+(2.2+Math.random()*1.6).toFixed(2)+'s"></i>';fx.innerHTML=h;setTimeout(function(){fx.innerHTML='';},4600);}
+
+/* ---------- modal ---------- */
+var modalLocked=false;
+function showModal(h,lock){$('mbox').innerHTML=h;$('modal').className='modal open';modalLocked=!!lock;}
+function closeModal(){$('modal').className='modal';$('mbox').innerHTML='';modalLocked=false;}
+function confirmBox(txt,okLabel,fn){confirmFn=fn;showModal('<h2 style="font-size:26px;margin-bottom:10px">'+esc(txt)+'</h2><div class="judge" style="margin-top:16px"><button class="btn pink" data-act="yes">'+esc(okLabel)+'</button><button class="btn" data-act="closeM">Annuler</button></div>',false);}
+$('modal').addEventListener('click',function(e){if(e.target===$('modal')&&!modalLocked)closeModal();});
+
+function arbHTML(){var h='<h2 style="font-size:28px">Mode arbitre</h2><p class="muted">Corrigez une position, une part ou donnez le tour.</p>';
+ for(var i=0;i<G.teams.length;i++){var t=G.teams[i];h+='<div class="arow">'+token(t.color,36,t.v)+'<b>'+esc(t.name)+'</b>';
+  if(G.type==='quiz'||G.type==='wheel'||G.type==='memory')h+='<button class="btn sm" data-act="arbScore" data-i="'+i+'" data-d="-1">−</button><span class="f" style="min-width:3.5em;text-align:center">'+t.score+'</span><button class="btn sm" data-act="arbScore" data-i="'+i+'" data-d="1">+</button>';
+  if(G.type==='snakes'||G.type==='goose'||G.type==='race')h+='<button class="btn sm" data-act="arbPos" data-i="'+i+'" data-d="-1">− 1</button><span class="f" style="min-width:3.5em;text-align:center">'+(t.pos||T('start'))+'</span><button class="btn sm" data-act="arbPos" data-i="'+i+'" data-d="1">+ 1</button>';
+  if(G.type==='trivia'){h+='<span class="wchips">';for(var c=0;c<G.deck.cats.length;c++)h+='<button class="'+(t.wedges.indexOf(c)>=0?'':'off')+'" style="background:'+G.deck.cats[c].col+'" data-act="arbWedge" data-i="'+i+'" data-c="'+c+'" aria-label="Part '+esc(G.deck.cats[c].n)+'"></button>';h+='</span>';}
+  if(G.type==='tictac')h+='<span class="muted">'+t.cells+' case(s)</span>';
+  h+='<button class="btn sm'+(i===G.turn?' on':'')+'" data-act="arbTurn" data-i="'+i+'" style="margin-left:auto">'+(i===G.turn?'Joue':'Donner le tour')+'</button></div>';}
+ h+='<div class="judge" style="margin-top:16px"><button class="btn" data-act="arbNew">Nouveau tirage du plateau</button><button class="btn pink" data-act="closeM">Fermer</button></div>';return h;}
+
+/* ---------- decks ---------- */
+function deckCard(d){var cnt={};d.qs.forEach(function(q){cnt[q.c]=(cnt[q.c]||0)+1;});
+ return '<div class="deck card"><span class="chip" style="--cc:#fff;align-self:flex-start">'+I18N[d.lang||'en'].lang+'</span><h3>'+esc(d.name)+'</h3><span class="muted">'+esc(d.level||'')+(d.level?' · ':'')+d.qs.length+' questions</span><div class="chips">'+d.cats.map(function(c,i){return '<span class="chip" style="--cc:'+c.col+'">'+esc(c.n)+' · '+(cnt[i]||0)+'</span>';}).join('')+'</div><div class="acts"><button class="btn sm blue" data-act="dEdit" data-id="'+d.id+'">Modifier</button><button class="btn sm" data-act="dDup" data-id="'+d.id+'">Dupliquer</button><button class="btn sm" data-act="dExport" data-id="'+d.id+'">Exporter</button><button class="btn sm" data-act="dDel" data-id="'+d.id+'">Supprimer</button></div></div>';}
+function decksHTML(){var h='<div class="titlebar"><h1>Mes questions</h1><button class="btn pink" data-act="dNew">+ Nouveau deck</button><button class="btn" data-act="dImport">Importer</button><button class="btn" data-act="dExportAll">Tout exporter</button><button class="btn" data-act="dRestore">Ajouter les decks d’exemple</button></div>';
+ h+='<p class="muted" style="margin:-6px 0 18px">Un deck = jusqu’à 6 catégories (couleurs du Pie Quest et du morpion) + vos questions. Tout est enregistré dans ce navigateur : exportez pour partager avec un collègue ou changer d’appareil.</p><div class="dgrid">';
+ var fh='<div class="filters"><button class="chip'+(deckLang==='all'?'':' off')+'" style="--cc:#fff" data-act="dlf" data-l="all">Toutes les langues</button>';for(var k=0;k<LANGS.length;k++)fh+='<button class="chip'+(deckLang===LANGS[k]?'':' off')+'" style="--cc:'+PAL[k]+'" data-act="dlf" data-l="'+LANGS[k]+'">'+I18N[LANGS[k]].lang+'</button>';h=h.replace('<div class="dgrid">',fh+'</div><div class="dgrid">');
+ for(var i=0;i<decks.length;i++)if(deckLang==='all'||(decks[i].lang||'en')===deckLang)h+=deckCard(decks[i]);return h+'</div>';}
+function icSel(c,i){var v=c.ic==null?'auto':String(c.ic),h='<select data-fs="cic" data-i="'+i+'" aria-label="Icône"><option value="auto"'+(v==='auto'?' selected':'')+'>Icône auto</option><option value="-1"'+(v==='-1'?' selected':'')+'>Sans icône</option>';for(var k=0;k<6;k++)h+='<option value="'+k+'"'+(v===String(k)?' selected':'')+'>'+CATIC[k]+'</option>';return h+'</select>';}
+function catOpts(D,sel){return D.cats.map(function(c,i){return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(c.n)+'</option>';}).join('');}
+function qRow(D,q,i){var col=D.cats[q.c]?D.cats[q.c].col:'#ccc';
+ var h='<div class="qrow" style="--cc:'+col+'"><div class="qmeta"><select data-fs="qc" data-i="'+i+'" aria-label="Catégorie">'+catOpts(D,q.c)+'</select><select data-fs="qt" data-i="'+i+'" aria-label="Type"><option value="open"'+(q.t==='open'?' selected':'')+'>Question ouverte</option><option value="mcq"'+(q.t==='mcq'?' selected':'')+'>QCM</option><option value="tf"'+(q.t==='tf'?' selected':'')+'>Vrai / Faux</option></select><button class="xb" data-act="qDel" data-i="'+i+'" aria-label="Supprimer la question">×</button></div>';
+ h+='<textarea rows="2" data-f="qq" data-i="'+i+'" placeholder="Question (ce que voient les élèves)">'+esc(q.q)+'</textarea>';
+ if(q.t==='tf')h+='<select data-fs="qa" data-i="'+i+'" aria-label="Bonne réponse"><option value="True"'+(q.a==='True'?' selected':'')+'>Bonne réponse : True</option><option value="False"'+(q.a==='False'?' selected':'')+'>Bonne réponse : False</option></select>';
+ else h+='<input type="text" data-f="qa" data-i="'+i+'" value="'+esc(q.a)+'" placeholder="'+(q.t==='mcq'?'Bonne réponse':'Réponse attendue (ou « Teacher decides »)')+'">';
+ if(q.t==='mcq')h+='<input type="text" data-f="qw" data-i="'+i+'" value="'+esc((q.w||[]).join(' / '))+'" placeholder="Mauvaises réponses, séparées par /">';
+ return h+'</div>';}
+function qListHTML(){var D=deckById(editId),h='',n=0,s=editSearch.toLowerCase();
+ for(var i=0;i<D.qs.length;i++){var q=D.qs[i];if(editFilter>=0&&q.c!==editFilter)continue;if(s&&(q.q+' '+q.a).toLowerCase().indexOf(s)<0)continue;h+=qRow(D,q,i);n++;}
+ return n?h:'<p class="muted">Aucune question ici pour l’instant. Ajoutez-en une ou collez une liste ci-dessus.</p>';}
+function editHTML(){var D=deckById(editId);if(!D){view='decks';return decksHTML();}var h='',i;
+ h+='<div class="titlebar"><button class="btn sm" data-act="go" data-v="decks">← Mes questions</button><h1>Modifier le deck</h1></div><div class="ed"><div><div class="panel card"><div class="field"><label for="dname">Nom du deck</label><input id="dname" type="text" data-f="dname" value="'+esc(D.name)+'"></div><div class="field"><label for="dlang">Langue</label><select id="dlang" data-fs="dlang">'+LANGS.map(function(l){return '<option value="'+l+'"'+((D.lang||'en')===l?' selected':'')+'>'+I18N[l].lang+'</option>';}).join('')+'</select></div><div class="field"><label for="dlev">Niveau / classe</label><input id="dlev" type="text" data-f="dlev" value="'+esc(D.level||'')+'"></div>';
+ h+='<span class="lab">Catégories ('+D.cats.length+'/6)</span>';
+ for(i=0;i<D.cats.length;i++)h+='<div class="crow"><button class="swatch" style="background:'+D.cats[i].col+'" data-act="catCol" data-i="'+i+'" aria-label="Changer la couleur"></button><input type="text" data-f="cname" data-i="'+i+'" value="'+esc(D.cats[i].n)+'" aria-label="Nom de la catégorie">'+icSel(D.cats[i],i)+catImg(D.cats[i],36)+(D.cats.length>1?'<button class="xb" data-act="catDel" data-i="'+i+'" aria-label="Supprimer la catégorie">×</button>':'')+'</div>';
+ if(D.cats.length<6)h+='<button class="btn sm" data-act="catAdd">+ Catégorie</button>';
+ h+='<p class="help">Cliquez sur la pastille pour changer la couleur.</p></div></div><div><div class="judge" style="margin-bottom:12px"><button class="btn pink" data-act="qAdd">+ Question</button><input type="text" data-f="search" value="'+esc(editSearch)+'" placeholder="Rechercher…" style="flex:1;min-width:160px" aria-label="Rechercher"></div>';
+ h+='<details class="bulk card" style="padding:8px 16px"><summary>Ajout rapide : coller une liste</summary><p class="help">Une question par ligne, champs séparés par | :</p><pre class="fmt">Catégorie | Question | Réponse\nCatégorie | Question | Bonne réponse | mauvaise 1 / mauvaise 2\nCulture | London is the capital of the UK. | True</pre><p class="help">Catégorie = son nom ou son numéro (1, 2…). Une nouvelle catégorie est créée si besoin (6 max). Avec des mauvaises réponses : QCM. Avec True/False : vrai/faux.</p><textarea id="bulk" rows="5" placeholder="Grammar | Past of \'see\'? | saw"></textarea><div class="judge" style="margin:10px 0"><button class="btn blue" data-act="bulkGo">Ajouter ces questions</button></div></details>';
+ h+='<div class="filters"><button class="chip'+(editFilter<0?'':' off')+'" style="--cc:#fff" data-act="filt" data-c="-1">Toutes · '+D.qs.length+'</button>';
+ for(i=0;i<D.cats.length;i++){var n=0;for(var k=0;k<D.qs.length;k++)if(D.qs[k].c===i)n++;h+='<button class="chip'+(editFilter===i||editFilter<0?'':' off')+'" style="--cc:'+D.cats[i].col+'" data-act="filt" data-c="'+i+'">'+esc(D.cats[i].n)+' · '+n+'</button>';}
+ h+='</div><div id="qlist">'+qListHTML()+'</div></div></div>';return h;}
+var saveT=null;function saveDecksSoon(){clearTimeout(saveT);saveT=setTimeout(saveDecks,300);}
+function sanitizeDeck(d){if(!d||typeof d!=='object'||!d.cats||!d.qs)return null;var cats=[],i;
+ for(i=0;i<Math.min(6,d.cats.length);i++){var c=d.cats[i]||{};cats.push({n:String(c.n||c.name||('Category '+(i+1))).slice(0,30),col:/^#[0-9a-fA-F]{3,8}$/.test(c.col||'')?c.col:CATPAL[i]});var ic=parseInt(c.ic,10);if(!isNaN(ic)&&ic>=-1&&ic<6)cats[cats.length-1].ic=ic;}
+ if(!cats.length)return null;var qs=[];
+ for(i=0;i<d.qs.length;i++){var q=d.qs[i]||{};if(!q.q)continue;var t=q.t==='mcq'||q.t==='tf'?q.t:'open',c2=parseInt(q.c,10);if(isNaN(c2)||c2<0||c2>=cats.length)c2=0;
+  var o={c:c2,t:t,q:String(q.q),a:String(q.a==null?'':q.a)};if(t==='mcq')o.w=(q.w||[]).map(String);if(t==='tf')o.a=/^(true|vrai)$/i.test(o.a)?'True':'False';qs.push(o);}
+ return {id:uid(),name:String(d.name||'Deck importé').slice(0,60),level:String(d.level||''),lang:I18N[d.lang]?d.lang:'en',cats:cats,qs:qs};}
+function exportText(list){return JSON.stringify({app:'boardpop',version:1,decks:list},null,1);}
+function showExport(txt,name){showModal('<h2 style="font-size:26px">Exporter</h2><p class="muted">Copiez ce texte (ou téléchargez le fichier) et importez-le dans BOARD POP! sur un autre appareil.</p><textarea id="expTxt" rows="10" readonly>'+esc(txt)+'</textarea><div class="judge" style="margin-top:12px"><button class="btn pink" data-act="copyExp">Copier</button><button class="btn" data-act="dlExp" data-n="'+esc(name)+'">Télécharger .json</button><button class="btn" data-act="closeM">Fermer</button></div>',false);}
+
+/* ---------- actions ---------- */
+var ACT={
+ go:function(el){var v=el.getAttribute('data-v');closeModal();view=v;render();window.scrollTo(0,0);},
+ pick:function(el){initSetup(el.getAttribute('data-v'));view='setup';render();window.scrollTo(0,0);},
+ resume:function(){view='play';render();},
+ set:function(el){var k=el.getAttribute('data-k'),v=el.getAttribute('data-v');v=v==='true'?true:v==='false'?false:(isNaN(+v)?v:+v);
+  if(k==='lang'){relabel(setup.lang||'en',v);setup.lang=v;}else if(k==='n'||k==='timer')setup[k]=v;else setup.opts[k]=v;render();},
+ start:function(){startGame();},
+ roll:function(){mainAction();},
+ again:function(){replay();},
+ sq:function(el){if(!G||G.phase!=='choose'||busy)return;var i=+el.getAttribute('data-i');if(G.choices.indexOf(i)<0)return;triviaMove(i);},
+ cell:function(el){if(!G||G.phase!=='pick'||busy)return;tttPick(+el.getAttribute('data-i'));},
+ snd:function(){prefs.sound=!prefs.sound;savePrefs();$('sndBtn').textContent='Son : '+(prefs.sound?'oui':'non');if(prefs.sound){unlockAudio();sfx('ok');}},
+ fs:function(){var d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else{var p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(p&&p['catch'])p['catch'](function(){toast('Plein écran indisponible ici.');});}}catch(e){toast('Plein écran indisponible ici.');}},
+ quit:function(){confirmBox('Quitter la partie ? Elle reste sauvegardée : vous pourrez la reprendre depuis l’accueil.','Quitter',function(){view='home';render();});},
+ yes:function(){var f=confirmFn;confirmFn=null;closeModal();if(f)f();},
+ closeM:function(){if(Q)return;closeModal();},
+ arb:function(){if(busy||Q)return;showModal(arbHTML(),false);},
+ arbPos:function(el){var t=G.teams[+el.getAttribute('data-i')];t.pos=Math.max(0,Math.min(G.board.L,t.pos+(+el.getAttribute('data-d'))));saveGame();updatePawns();renderSide();$('mbox').innerHTML=arbHTML();if(t.pos===G.board.L){closeModal();win(G.teams.indexOf(t));}},
+ arbWedge:function(el){var t=G.teams[+el.getAttribute('data-i')],c=+el.getAttribute('data-c'),k=t.wedges.indexOf(c);if(k>=0)t.wedges.splice(k,1);else t.wedges.push(c);saveGame();renderSide();$('mbox').innerHTML=arbHTML();},
+ arbScore:function(el){var t=G.teams[+el.getAttribute('data-i')],d=+el.getAttribute('data-d')*(G.type==='quiz'?100:1);t.score=Math.max(0,t.score+d);saveGame();renderSide();if(G.type==='quiz')renderBoard();$('mbox').innerHTML=arbHTML();},
+ qcell:function(el){if(!G||G.phase!=='pick'||busy)return;quizPick(+el.getAttribute('data-i'));},
+ col:function(el){if(!G||G.phase!=='pick'||busy)return;fourPick(+el.getAttribute('data-c'));},
+ card:function(el){if(!G||G.phase!=='pick'||busy)return;memPick(+el.getAttribute('data-i'));},
+ arbTurn:function(el){G.turn=+el.getAttribute('data-i');G.phase=basePhase();if(G.type==='memory')G.flip=[];G.choices=null;log(T('referee',{t:cur().name}));saveGame();refresh();$('mbox').innerHTML=arbHTML();},
+ arbNew:function(){if(G.type==='snakes')G.board=genSnakes(G.board.L);else if(G.type==='tictac'){var keep=G.board.cells;G.board=genTic(G.board.N,G.deck.cats.length);for(var i=0;i<keep.length;i++)G.board.cells[i].o=keep[i].o;}else{toast('Ce plateau est fixe.');return;}saveGame();refresh();toast('Nouveau plateau !');},
+ qReveal:function(){if(!Q)return;Q.shown=true;renderQ();},
+ qOk:function(){finishQ(true);},qBad:function(){finishQ(false);},
+ qChoice:function(el){if(!Q||Q.result!==null)return;var k=+el.getAttribute('data-k');Q.picked=k;Q.result=Q.order[k]===Q.item.a;stopTimer();sfx(Q.result?'ok':'bad');renderQ();},
+ qNext:function(){finishQ(!!Q.result);},
+ qSwap:function(){if(!Q)return;var d=drawQ(Q.req);Q.cat=d.cat;Q.item=d.q;Q.order=null;Q.shown=false;Q.timeUp=false;stopTimer();renderQ();},
+ dlf:function(el){deckLang=el.getAttribute('data-l');render();},
+ dNew:function(){var d={id:uid(),name:'Mon nouveau deck',level:'',lang:deckLang==='all'?'en':deckLang,cats:[{n:'Grammar',col:CATPAL[0]},{n:'Vocabulary',col:CATPAL[1]},{n:'Culture',col:CATPAL[2]}],qs:[]};decks.push(d);saveDecks();editId=d.id;editFilter=-1;editSearch='';view='edit';render();window.scrollTo(0,0);},
+ dEdit:function(el){editId=el.getAttribute('data-id');editFilter=-1;editSearch='';view='edit';render();window.scrollTo(0,0);},
+ dDup:function(el){var d=clone(deckById(el.getAttribute('data-id')));d.id=uid();d.name+=' (copie)';decks.push(d);saveDecks();render();toast('Deck dupliqué');},
+ dDel:function(el){var id=el.getAttribute('data-id');if(decks.length<2){toast('Gardez au moins un deck.');return;}confirmBox('Supprimer ce deck et toutes ses questions ?','Supprimer',function(){decks=decks.filter(function(d){return d.id!==id;});for(var z=0;z<DEFAULT_DECKS.length;z++)if(DEFAULT_DECKS[z].id===id&&prefs.delDef.indexOf(id)<0){prefs.delDef.push(id);savePrefs();}saveDecks();render();});},
+ dExport:function(el){var d=deckById(el.getAttribute('data-id'));showExport(exportText([d]),'boardpop-'+d.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.json');},
+ dExportAll:function(){showExport(exportText(decks),'boardpop-decks.json');},
+ copyExp:function(){var ta=$('expTxt');var txt=ta.value;var done=function(){toast('Copié !');};try{navigator.clipboard.writeText(txt).then(done,function(){ta.select();document.execCommand('copy');done();});}catch(e){ta.select();try{document.execCommand('copy');done();}catch(e2){toast('Sélectionnez le texte et copiez-le.');}}},
+ dlExp:function(el){try{var b=new Blob([$('expTxt').value],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=el.getAttribute('data-n');document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},800);}catch(e){toast('Téléchargement indisponible : utilisez Copier.');}},
+ dImport:function(){showModal('<h2 style="font-size:26px">Importer des decks</h2><p class="muted">Choisissez un fichier .json exporté depuis BOARD POP!, ou collez son contenu.</p><input type="file" id="impFile" accept=".json,application/json,text/plain" style="margin-bottom:10px"><textarea id="impTxt" rows="8" placeholder="Collez ici le texte exporté…"></textarea><div class="judge" style="margin-top:12px"><button class="btn pink" data-act="dImportGo">Importer</button><button class="btn" data-act="closeM">Annuler</button></div>',false);
+  $('impFile').addEventListener('change',function(){var fl=this.files&&this.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){$('impTxt').value=r.result;};r.readAsText(fl);});},
+ dImportGo:function(){var o;try{o=JSON.parse($('impTxt').value);}catch(e){toast('Texte non reconnu.');return;}var list=o&&o.decks?o.decks:(Object.prototype.toString.call(o)==='[object Array]'?o:[o]),n=0;
+  for(var i=0;i<list.length;i++){var d=sanitizeDeck(list[i]);if(d){decks.push(d);n++;}}if(!n){toast('Aucun deck valide trouvé.');return;}saveDecks();closeModal();render();toast(n+' deck(s) importé(s)');},
+ dRestore:function(){for(var i=0;i<DEFAULT_DECKS.length;i++){var d=clone(DEFAULT_DECKS[i]);d.id=uid();decks.push(d);}saveDecks();render();toast('Decks d’exemple ajoutés');},
+ catAdd:function(){var D=deckById(editId);if(D.cats.length>=6)return;D.cats.push({n:'Category '+(D.cats.length+1),col:CATPAL[D.cats.length%CATPAL.length]});saveDecks();render();},
+ catCol:function(el){var D=deckById(editId),c=D.cats[+el.getAttribute('data-i')],k=CATPAL.indexOf(c.col);c.col=CATPAL[(k+1)%CATPAL.length];saveDecks();render();},
+ catDel:function(el){var D=deckById(editId),ci=+el.getAttribute('data-i');var n=0;D.qs.forEach(function(q){if(q.c===ci)n++;});
+  confirmBox('Supprimer la catégorie « '+D.cats[ci].n+' »'+(n?' et ses '+n+' question(s)':'')+' ?','Supprimer',function(){D.qs=D.qs.filter(function(q){return q.c!==ci;});D.qs.forEach(function(q){if(q.c>ci)q.c--;});D.cats.splice(ci,1);editFilter=-1;saveDecks();render();});},
+ qAdd:function(){var D=deckById(editId);D.qs.unshift({c:editFilter>=0?editFilter:0,t:'open',q:'',a:''});editSearch='';saveDecks();render();var ta=document.querySelector('#qlist textarea');if(ta)ta.focus();},
+ qDel:function(el){var D=deckById(editId);D.qs.splice(+el.getAttribute('data-i'),1);saveDecks();$('qlist').innerHTML=qListHTML();},
+ filt:function(el){editFilter=+el.getAttribute('data-c');render();},
+ bulkGo:function(){var D=deckById(editId),lines=$('bulk').value.split(/\r?\n/),n=0;
+  for(var i=0;i<lines.length;i++){var p=lines[i].split('|').map(function(x){return x.trim();});if(p.length<2||!p[0])continue;var c=editFilter>=0?editFilter:0,q,a,w=null;
+   if(p.length===2){q=p[0];a=p[1];}else{var tok=p[0],num=parseInt(tok,10),found=-1;if(!isNaN(num)&&String(num)===tok&&num>=1&&num<=D.cats.length)found=num-1;else for(var k=0;k<D.cats.length;k++)if(D.cats[k].n.toLowerCase()===tok.toLowerCase())found=k;
+    if(found<0&&D.cats.length<6){D.cats.push({n:tok.slice(0,30),col:CATPAL[D.cats.length%CATPAL.length]});found=D.cats.length-1;}c=found<0?0:found;q=p[1];a=p[2]||'';if(p[3])w=p[3].split('/').map(function(x){return x.trim();}).filter(function(x){return x;});}
+   if(!q)continue;var o={c:c,t:'open',q:q,a:a};if(w&&w.length){o.t='mcq';o.w=w;}else if(/^(true|false|vrai|faux)$/i.test(a)){o.t='tf';o.a=/^(true|vrai)$/i.test(a)?'True':'False';}D.qs.push(o);n++;}
+  saveDecks();render();toast(n+' question(s) ajoutée(s)');}
+};
+
+document.addEventListener('click',function(e){var el=e.target&&e.target.closest?e.target.closest('[data-act]'):null;if(!el||el.disabled)return;var a=el.getAttribute('data-act');if(ACT[a]){unlockAudio();ACT[a](el,e);}});
+document.addEventListener('input',function(e){var el=e.target,f=el.getAttribute&&el.getAttribute('data-f');if(!f)return;var i=+el.getAttribute('data-i');
+ if(f==='tname'){setup.names[i]=el.value;return;}
+ var D=deckById(editId);if(!D)return;
+ if(f==='search'){editSearch=el.value;$('qlist').innerHTML=qListHTML();return;}
+ if(f==='dname')D.name=el.value;else if(f==='dlev')D.level=el.value;else if(f==='cname')D.cats[i].n=el.value;
+ else if(f==='qq')D.qs[i].q=el.value;else if(f==='qa')D.qs[i].a=el.value;else if(f==='qw')D.qs[i].w=el.value.split('/').map(function(x){return x.trim();}).filter(function(x){return x;});
+ saveDecksSoon();});
+document.addEventListener('change',function(e){var el=e.target,f=el.getAttribute&&el.getAttribute('data-fs');if(!f)return;
+ if(f==='deck'){setup.deckId=el.value;var nl=deckById(el.value).lang||'en';relabel(setup.lang||'en',nl);setup.lang=nl;render();return;}
+ if(f==='dlang'){var D0=deckById(editId);D0.lang=el.value;saveDecks();return;}
+ if(f==='cic'){var DD=deckById(editId),ci=+el.getAttribute('data-i');if(el.value==='auto')delete DD.cats[ci].ic;else DD.cats[ci].ic=+el.value;saveDecks();render();return;}
+ var D=deckById(editId),i=+el.getAttribute('data-i');if(!D)return;var q=D.qs[i];
+ if(f==='qc')q.c=+el.value;else if(f==='qa')q.a=el.value;
+ else if(f==='qt'){q.t=el.value;if(q.t==='tf'&&q.a!=='True'&&q.a!=='False')q.a='True';if(q.t==='mcq'&&!q.w)q.w=[];if(q.t==='open'&&(q.a==='True'||q.a==='False'))q.a='';}
+ saveDecks();$('qlist').innerHTML=qListHTML();});
+document.addEventListener('keydown',function(e){if(view!=='play'||!G)return;var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
+ if($('modal').className.indexOf('open')>=0){if(Q&&!Q.done&&Q.item&&(Q.item.t==='mcq'||Q.item.t==='tf')&&Q.result===null){var k=e.keyCode-65;if(k>=0&&k<Q.order.length){Q.picked=k;Q.result=Q.order[k]===Q.item.a;stopTimer();sfx(Q.result?'ok':'bad');renderQ();}}else if(Q&&Q.result!==null&&(e.keyCode===13||e.keyCode===32)){e.preventDefault();finishQ(!!Q.result);}return;}
+ if(e.keyCode===32||e.keyCode===13){e.preventDefault();mainAction();}});
+
+render();
+})();
+</script>
+</body>
+</html>
